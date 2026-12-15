@@ -1,0 +1,139 @@
+// 학습 콘텐츠(JSON)의 모양을 정의한다. JSON 파일은 content/ 폴더에 있다.
+
+/** 1 = 초등 필수, 2 = 중학 기초, 3 = 토익 빈출 기초 */
+export type Level = 1 | 2 | 3
+
+type QuestionBase = {
+  /** 문제마다 하나뿐인 이름표. 한 번 정하면 바꾸지 않는다 (학습 기록이 이 이름표로 저장됨) */
+  id: string
+  level: Level
+  /** 화면 위 코치 말풍선에 나오는 한국어 지시문 */
+  prompt: string
+  /** 틀렸을 때 코치가 주는 힌트 (한국어) */
+  hint: string
+  /** 답을 확인한 뒤 보여 주는 쉬운 설명 (한국어) */
+  explanation: string
+}
+
+/** 4지선다 / 뜻 고르기: 보기 중 하나를 고른다 */
+export type ChoiceQuestion = QuestionBase & {
+  type: 'choice'
+  /** 크게 보여 줄 단어나 문장 */
+  question: string
+  choices: string[]
+  /** 정답 보기의 순서 번호 (0부터 시작) */
+  answer: number
+  /** 독해 문제: 문제 위에 보여 줄 짧은 글 (이메일, 공지문 등). 이야기와 같은 모양 */
+  passage?: Story
+}
+
+/** 빈칸 채우기: 문장 속 ___ 자리에 들어갈 말을 고른다 */
+export type BlankQuestion = QuestionBase & {
+  type: 'blank'
+  /** ___ 가 정확히 한 번 들어 있는 영어 문장 */
+  sentence: string
+  /** 문장의 한국어 뜻 */
+  translation: string
+  choices: string[]
+  answer: number
+  /**
+   * 질문-응답 듣기 (토익 Part 2): audio 는 질문이고, 보기는 그 질문에 알맞은 "대답" 들이다.
+   * (보통 듣기 문제는 audio = 정답 보기)
+   */
+  respond?: true
+}
+
+/** 단어 순서 맞추기: 섞인 단어를 눌러 문장을 완성한다 */
+export type OrderQuestion = QuestionBase & {
+  type: 'order'
+  /** 만들 문장의 한국어 뜻 */
+  translation: string
+  /** 올바른 순서의 단어들 (문장 부호 제외) */
+  words: string[]
+  /** 문장 끝 부호 */
+  ending: '.' | '?' | '!'
+}
+
+/** 듣고 고르기: 영어를 듣고 들린 단어/문장이나 뜻을 고른다 */
+export type ListenQuestion = QuestionBase & {
+  type: 'listen'
+  /** 읽어 줄 영어 (단어나 문장) */
+  audio: string
+  /** 영어 뜻 (답을 확인한 뒤 보여 줌) */
+  translation: string
+  choices: string[]
+  answer: number
+  /**
+   * 질문-응답 듣기 (토익 Part 2): audio 는 질문이고, 보기는 그 질문에 알맞은 "대답" 들이다.
+   * (보통 듣기 문제는 audio = 정답 보기)
+   */
+  respond?: true
+}
+
+export type Question = ChoiceQuestion | BlankQuestion | OrderQuestion | ListenQuestion
+
+/** 품사 색깔 표시: 명사(이름표) / 동사(움직임) / 형용사(꾸미기) / be동사 */
+export type PartTag = 'noun' | 'verb' | 'adj' | 'be'
+
+/** 설명 카드 속 영어 예문 */
+export type CardExample = {
+  /** 영어 문장 (대문자로 시작, . ? ! 로 끝) */
+  en: string
+  ko: string
+  /** 색깔로 표시할 단어 (예문 안에 그대로 들어 있어야 함) */
+  marks?: { word: string; tag: PartTag }[]
+  /** true면 "틀린 문장" 예시 (❌ 표시) */
+  wrong?: boolean
+}
+
+/** 코치 설명 카드 한 장 */
+export type ConceptCard = {
+  title: string
+  /** 카드 위에 크게 보여 줄 그림 (이모지) */
+  picture: string
+  /** 쉬운 설명 (한 줄씩) */
+  body: string[]
+  /** 단어 칩: 영어 단어 + 뜻 (+ 품사 색깔) */
+  chips?: { en: string; ko: string; tag?: PartTag }[]
+  /** 짝 맞춤 표 (예: I → am) */
+  table?: { head: [string, string]; rows: [string, string][] }
+  examples?: CardExample[]
+  /** 💡 꿀팁 한 줄 */
+  tip?: string
+}
+
+/** 짧은 이야기: 한 줄씩 영어 + 한국어 뜻 */
+export type Story = {
+  title: string
+  /** 이야기 위에 크게 보여 줄 그림 (이모지) */
+  picture: string
+  lines: { en: string; ko: string }[]
+}
+
+export type Lesson = {
+  id: string
+  title: string
+  /** 레슨 시작 전에 코치가 하는 한마디 */
+  intro: string
+  /** 문제 풀기 전에 보는 설명 카드 (없어도 됨) */
+  cards?: ConceptCard[]
+  /** 이야기 레슨: 문제 풀기 전에 읽는 짧은 이야기 (설명 카드 대신) */
+  story?: Story
+  questions: Question[]
+}
+
+export type CoachLines = {
+  praise: string[]
+  encourage: string[]
+  finishGood: string[]
+  finishOkay: string[]
+}
+
+/** 학습 지도: 단계 → 유닛 → 레슨 순서 */
+export type Curriculum = {
+  stages: {
+    id: string
+    title: string
+    units: { id: string; title: string; lessons: string[] }[]
+  }[]
+}

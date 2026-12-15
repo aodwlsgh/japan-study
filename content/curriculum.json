@@ -1,0 +1,15 @@
+{
+  "stages": [
+    {
+      "id": "stage1",
+      "title": "1단계 히라가나",
+      "units": [
+        {
+          "id": "s1-u0",
+          "title": "맛보기",
+          "lessons": ["hello"]
+        }
+      ]
+    }
+  ]
+}

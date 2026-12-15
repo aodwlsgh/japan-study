@@ -1,0 +1,102 @@
+/* 글꼴: 원티드 산스 (Wanted Sans, OFL 무료 글꼴). 앱에 쓰는 글자만 남겨 작게 만든 파일 (인터넷 없이도 보임) */
+@font-face {
+  font-family: 'Wanted Sans';
+  src: url('./assets/fonts/WantedSans.woff2') format('woff2');
+  font-weight: 400 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 색깔과 모양은 모두 여기(디자인 토큰)에서 정한다. 색을 바꾸고 싶으면 여기만 고치면 앱 전체가 바뀐다. */
+  --bg: #f3f5f8;
+  --surface: #fff;
+  --ink: #18202e;
+  --ink-soft: #465063;
+  --ink-warm: #4a3b31;
+  --muted: #687285;
+  --muted-strong: #5d6779;
+  --faint: #a7afbd;
+  --line: #e2e7ee;
+  --line-soft: #ebeff4;
+  --track: #e6eaf0;
+  --track-dark: #cfd6e0;
+  --dashed: #c5cdd8;
+  --disabled-bg: #e4e8ee;
+  --disabled-shadow: #cbd2dc;
+
+  --accent: #ff6a13;
+  --accent-dark: #d4500a;
+  --on-accent: #fff;
+  --accent-soft: #fff1e8;
+  --accent-softer: #ffe4d3;
+  --accent-line: #ffcfb2;
+  --accent-ink: #b9480a;
+
+  --ok: #2f9e5b;
+  --on-ok: #fff;
+  --ok-bg: #e6f7ec;
+  --ok-line: #bfe8cd;
+  --ok-line-strong: #8ed3a6;
+  --bad: #e5484d;
+  --bad-ink: #c62f35;
+  --bad-bg: #ffecec;
+  --bad-line: #f7c5c5;
+  --warn-bg: #ffe1e1;
+  --warn-ink: #a12a2a;
+  --select: #6fb4ff;
+  --select-bg: #eef6ff;
+
+  /* 품사 색깔 (설명 카드) */
+  --pos-noun: #2459b8;
+  --pos-noun-bg: #e8f0ff;
+  --pos-verb: #b8235a;
+  --pos-verb-bg: #ffe8f0;
+  --pos-adj: #23702f;
+  --pos-adj-bg: #e4f5e8;
+  --pos-be: #6338d4;
+  --pos-be-bg: #efe9ff;
+
+  --gold: #ffd84d;
+  --gold-dark: #e0ad00;
+  --xp: #ff8a1f;
+  --levelup-bg: #fff3c4;
+  --levelup-line: #ffd43b;
+
+  /* 로드맵 카드(남색) */
+  --navy: #16213a;
+  --navy-2: #22304f;
+  --navy-line: #3a4766;
+  --navy-ink: #c6cddb;
+
+  /* 모양: 둥글기 배율, 입체 버튼 두께 배율 */
+  --round: 1.1;
+  --depth: 1;
+  font-family: 'Wanted Sans', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  font-weight: 500;
+  font-feature-settings: 'tnum' 0;
+  letter-spacing: -0.01em;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}

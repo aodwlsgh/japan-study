@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dev-dist/
+.DS_Store
+*.log
+.env
+.env.*
+dist-ssr/
+*.local
+tools/sky3d/node_modules
+tools/sky3d/out
+tools/sky3d/package*.json

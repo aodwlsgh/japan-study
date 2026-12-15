@@ -29,6 +29,15 @@ describe('누르면 뜻이 나오는 조각', () => {
 describe('후리가나 검사', () => {
   it('정상', () => expect(checkFurigana('わたし/は/{学生|がくせい}/です。')).toEqual([]))
   it('맨 한자', () => expect(checkFurigana('学生')).toHaveLength(1))
+  it('숫자 + 한자는 한 묶음으로 OK', () => {
+    expect(checkFurigana('{7時|しちじ}/に/{起|お}きます。')).toEqual([])
+    expect(checkFurigana('{300円|さんびゃくえん}')).toEqual([])
+    expect(readingJa('{7時|しちじ}/です。')).toBe('しちじです。')
+  })
+  it('숫자와 한자가 떨어져 있으면 잡는다 (목소리가 7을 なな로 읽을 수 있음)', () => {
+    expect(checkFurigana('7{時|じ}')).toHaveLength(1)
+    expect(checkFurigana('{7|なな}')).toHaveLength(1)
+  })
   it('맨 한자 허용 (읽기 문제)', () => expect(checkFurigana('学生', { allowBareKanji: true })).toEqual([]))
   it('읽기가 너무 짧음', () => expect(checkFurigana('{学生|が}').join()).toContain('짧음'))
   it('보내는 가나를 괄호 안에 넣음', () => expect(checkFurigana('{食べ|たべ}る').join()).toContain('한자만'))

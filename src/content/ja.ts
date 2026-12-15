@@ -99,11 +99,15 @@ export function checkFurigana(text: string, opts: { allowBareKanji?: boolean } =
     }
     const [base, reading] = bar
     if (!KANJI.test(base)) problems.push(`후리가나 "{${inner}}": 앞쪽에 한자가 없음 (가나에는 후리가나를 달지 않음)`)
-    if ([...base].some((c) => !KANJI.test(c))) problems.push(`후리가나 "{${inner}}": 앞쪽에는 한자만 (보내는 가나는 괄호 밖에)`)
+    // 숫자 + 한자({7時|しちじ}, {300円|さんびゃくえん})는 한 묶음으로 쓴다: 숫자 읽기가 바뀌어서 따로 읽히면 틀림
+    if ([...base].some((c) => !KANJI.test(c) && !/[0-9]/.test(c))) problems.push(`후리가나 "{${inner}}": 앞쪽에는 한자만 (숫자는 함께 써도 됨, 보내는 가나는 괄호 밖에)`)
     if (!reading || [...reading].some((c) => !HIRAGANA.test(c) && !KATAKANA.test(c))) {
       problems.push(`후리가나 "{${inner}}": 읽기는 가나로만 적어야 함`)
     }
-    if (reading && [...reading].length < [...base].length) problems.push(`후리가나 "{${inner}}": 읽기가 한자 수보다 짧음 (오타 의심)`)
+    if (reading && [...reading].length < [...base].filter((c) => KANJI.test(c)).length) problems.push(`후리가나 "{${inner}}": 읽기가 한자 수보다 짧음 (오타 의심)`)
+  }
+  if (/[0-9]\{|\}[0-9]/.test(text)) {
+    problems.push(`숫자와 한자가 떨어져 있음 → 숫자까지 한 후리가나로 묶기 (예: {7時|しちじ}). 따로 두면 목소리가 숫자를 다르게 읽음`)
   }
   if (!opts.allowBareKanji) {
     const outside = text.replace(/\{[^{}]*\}/g, '')

@@ -151,6 +151,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage5",
+      "title": "5단계 숫자와 시간",
+      "units": [
+        {
+          "id": "s5-u1",
+          "title": "숫자",
+          "lessons": [
+            "n-kazu1",
+            "n-kazu2"
+          ]
+        },
+        {
+          "id": "s5-u2",
+          "title": "몇 시에?",
+          "lessons": [
+            "n-ji",
+            "n-jini"
+          ]
+        },
+        {
+          "id": "s5-u3",
+          "title": "요일과 값",
+          "lessons": [
+            "n-youbi",
+            "n-en",
+            "n-story"
+          ]
+        }
+      ]
     }
   ]
 }

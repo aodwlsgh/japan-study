@@ -10,38 +10,72 @@ import { WordTap } from './WordTap'
 /** 일본어 글자(가나·한자·일본어 문장 부호)가 이어진 묶음 */
 const JA_RUN = /([　-〿ぁ-ゖゝゞァ-ヺー-ヾ一-鿿㐀-䶿々！-～]+)/
 
-function renderParts(parts: JaPart[], keyPrefix = ''): ReactNode[] {
-  const out: ReactNode[] = []
+/** 그린 조각: ja = 일본어 글자 묶음(또는 후리가나)인지 */
+type Drawn = { ja: boolean; node: ReactNode }
+
+function drawParts(parts: JaPart[], keyPrefix = ''): Drawn[] {
+  const out: Drawn[] = []
   parts.forEach((p, i) => {
     if ('base' in p) {
-      out.push(
-        <ruby key={`${keyPrefix}r${i}`} lang="ja">
-          {p.base}
-          <rt>{p.reading}</rt>
-        </ruby>,
-      )
+      out.push({
+        ja: true,
+        node: (
+          <ruby key={`${keyPrefix}r${i}`} lang="ja">
+            {p.base}
+            <rt>{p.reading}</rt>
+          </ruby>
+        ),
+      })
       return
     }
     // 한국어와 일본어가 섞인 글(설명 등): 일본어 묶음만 lang="ja"
     p.text.split(JA_RUN).forEach((chunk, j) => {
       if (!chunk) return
       out.push(
-        JA_RUN.test(chunk) ? (
-          <span key={`${keyPrefix}t${i}-${j}`} lang="ja">
-            {chunk}
-          </span>
-        ) : (
-          chunk
-        ),
+        JA_RUN.test(chunk)
+          ? { ja: true, node: <span key={`${keyPrefix}t${i}-${j}`} lang="ja">{chunk}</span> }
+          : { ja: false, node: chunk },
       )
     })
   })
   return out
 }
 
+function renderParts(parts: JaPart[], keyPrefix = ''): ReactNode[] {
+  return drawParts(parts, keyPrefix).map((d) => d.node)
+}
+
+/** 한국어 설명 속 일본어 낱말(후리가나 포함)을 한 덩어리로 묶는다: 行|きます 사이에서 줄이 꺾이지 않게 */
+function renderMixed(parts: JaPart[]): ReactNode[] {
+  const out: ReactNode[] = []
+  let run: ReactNode[] = []
+  const flush = () => {
+    if (run.length === 0) return
+    out.push(
+      <span key={`w${out.length}`} className="ja-word">
+        {run}
+      </span>,
+    )
+    run = []
+  }
+  for (const d of drawParts(parts)) {
+    if (d.ja) run.push(d.node)
+    else {
+      flush()
+      out.push(d.node)
+    }
+  }
+  flush()
+  return out
+}
+
+const HANGUL = /[가-힣]/
+
 /** 글 한 줄: 표기법을 풀어서 그린다 (한국어 설명 속 일본어도 OK) */
 export default function Ja({ text, className }: { text: string; className?: string }) {
-  const nodes = renderParts(parseJa(text))
+  // 한국어가 섞인 글이면 일본어 낱말을 묶고, 일본어만 있는 글은 글자 사이 어디서나 줄을 바꾼다
+  const parts = parseJa(text)
+  const nodes = HANGUL.test(text) ? renderMixed(parts) : renderParts(parts)
   return className ? <span className={className}>{nodes}</span> : <>{nodes}</>
 }
 

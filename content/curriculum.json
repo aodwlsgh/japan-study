@@ -120,6 +120,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage4",
+      "title": "4단계 동사로 말하기",
+      "units": [
+        {
+          "id": "s4-u1",
+          "title": "무엇을 해요?",
+          "lessons": [
+            "v-masu",
+            "v-wo"
+          ]
+        },
+        {
+          "id": "s4-u2",
+          "title": "어디에 가요?",
+          "lessons": [
+            "v-ni",
+            "v-de"
+          ]
+        },
+        {
+          "id": "s4-u3",
+          "title": "어제 한 일",
+          "lessons": [
+            "v-mashita",
+            "v-review",
+            "v-story"
+          ]
+        }
+      ]
     }
   ]
 }

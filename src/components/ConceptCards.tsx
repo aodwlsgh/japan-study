@@ -6,7 +6,13 @@ import CoachBubble from './CoachBubble'
 import SpeakButton from './SpeakButton'
 import Ja from './Ja'
 import { WordTap } from './WordTap'
-import { pieceKey, splitJaPieces } from '../content/ja'
+import { pieceKey, plainJa, splitJaPieces } from '../content/ja'
+
+/** 칩 글자 크기: 4글자 이상인 일본어는 글자 수에 따라 작게 (두 칸 격자에서 食べます가 食べま/す로 꺾이지 않게) */
+function chipSize(ja: string): string {
+  const n = [...plainJa(ja)].length
+  return n >= 7 ? 'is-xxlong' : n >= 5 ? 'is-xlong' : n >= 4 ? 'is-long' : ''
+}
 
 /** 품사 색깔 이름표 */
 const PART_LABEL: Record<PartTag, { icon: string; name: string }> = {
@@ -96,8 +102,8 @@ function CardView({ card }: { card: ConceptCard }) {
         <ul className="concept-chips">
           {card.chips.map((c) => (
             <li key={c.ja} className={c.tag ? `pos-box pos-${c.tag}` : 'pos-box'}>
-              <button type="button" className="chip-button" onClick={() => speak(c.ja)} aria-label={`${c.ja} 듣기 (${c.ko})`}>
-                <span className="chip-en">
+              <button type="button" className="chip-button" onClick={() => speak(c.ja)} aria-label={`${plainJa(c.ja)} 듣기 (${plainJa(c.ko)})`}>
+                <span className={`chip-en ${chipSize(c.ja)}`}>
                   <Ja text={c.ja} />
                   {speechSupported() && <span className="chip-speak" aria-hidden="true"><Icon name="speaker" size={0.85} /></span>}
                 </span>

@@ -125,6 +125,10 @@ body {
 :lang(ja) {
   font-family: 'Noto Sans JP Sub', 'Hiragino Sans', 'Wanted Sans', -apple-system, sans-serif;
   letter-spacing: 0;
+  /* 일본어는 띄어쓰기가 없어서 keep-all(한국어용: 낱말 중간에서 줄 안 바꿈)이면 줄을 못 바꾼다.
+     일본어 글자에서는 글자 사이 어디서나 줄을 바꾸되, 。、 같은 부호로 줄을 시작하지 않게(strict). */
+  word-break: normal;
+  line-break: strict;
 }
 
 /* 후리가나 (한자 위 작은 읽기 글자) */

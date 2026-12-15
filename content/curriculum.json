@@ -95,6 +95,31 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage3",
+      "title": "3단계 첫 문장",
+      "units": [
+        {
+          "id": "s3-u1",
+          "title": "인사와 자기소개",
+          "lessons": [
+            "b-aisatsu",
+            "b-desu",
+            "b-intro"
+          ]
+        },
+        {
+          "id": "s3-u2",
+          "title": "이것은 무엇?",
+          "lessons": [
+            "b-kore",
+            "b-no",
+            "b-ka",
+            "b-story"
+          ]
+        }
+      ]
     }
   ]
 }

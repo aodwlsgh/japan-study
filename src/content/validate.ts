@@ -48,7 +48,8 @@ function checkJaSentence(where: string, field: string, value: unknown, problems:
   if (typeof value !== 'string') return
   if (!JA_END.test(value)) problems.push({ where, message: `${field}: 문장 끝에 。？！ 가 없음` })
   const body = plainJa(value).replace(/[。、！？「」]/g, '')
-  if (!value.includes('/') && [...body].length > 3) {
+  // 한 단어짜리 문장(はじめまして。)은 / 가 없어도 된다. 조각이 사전에 있는지는 단어 사전 검사가 따로 본다
+  if (!value.includes('/') && [...body].length > 10) {
     problems.push({ where, message: `${field}: 단어 경계 / 가 없음 (누르면 뜻 보기를 위해 조각으로 나눠 주세요)` })
   }
 }

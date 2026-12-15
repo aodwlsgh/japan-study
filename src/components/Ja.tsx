@@ -47,19 +47,34 @@ export default function Ja({ text, className }: { text: string; className?: stri
 
 /** 일본어 문장: / 로 나눈 조각마다 눌러서 뜻을 볼 수 있다 (사전에 있는 조각만) */
 export function JaTappable({ text }: { text: string }) {
+  const items = splitJaPieces(text).map((piece, i) => {
+    const nodes = renderParts(parseJa(piece.markup), `${i}-`)
+    if (piece.word && lookupWord(wordDict, pieceKey(piece.markup))) {
+      return (
+        <WordTap key={i} word={pieceKey(piece.markup)}>
+          {nodes}
+        </WordTap>
+      )
+    }
+    return <span key={i}>{nodes}</span>
+  })
+  // 。、！？ 같은 부호가 혼자 다음 줄로 떨어지지 않게, 바로 앞 조각과 한 덩어리(줄바꿈 금지)로 묶는다.
+  const pieces = splitJaPieces(text)
+  const out: ReactNode[] = []
+  items.forEach((node, i) => {
+    if (i > 0 && !pieces[i].word && /^[。、！？」』…!?.,]+$/.test(pieces[i].markup)) {
+      const prev = out.pop()
+      out.push(
+        <span key={`g${i}`} className="ja-nobreak">
+          {prev}
+          {node}
+        </span>,
+      )
+    } else out.push(node)
+  })
   return (
     <span lang="ja" className="tappable">
-      {splitJaPieces(text).map((piece, i) => {
-        const nodes = renderParts(parseJa(piece.markup), `${i}-`)
-        if (piece.word && lookupWord(wordDict, pieceKey(piece.markup))) {
-          return (
-            <WordTap key={i} word={pieceKey(piece.markup)}>
-              {nodes}
-            </WordTap>
-          )
-        }
-        return <span key={i}>{nodes}</span>
-      })}
+      {out}
     </span>
   )
 }

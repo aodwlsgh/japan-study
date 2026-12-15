@@ -293,6 +293,13 @@
   margin: 8px 0;
   font-size: 2.2rem;
   font-weight: 800;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* 긴 일본어 문장(8글자 넘게)은 글자를 줄여 한 화면에 들어오게 */
+.question-main.is-long {
+  font-size: 1.5rem;
+  line-height: 1.7;
 }
 
 .question-sentence {
@@ -1758,7 +1765,8 @@
 .concept-chips {
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, 1fr): 긴 일본어 단어(おはようございます)가 칸을 넓혀 화면 밖으로 밀어내지 않게 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -1775,6 +1783,9 @@
 .chip-en {
   font-size: 1.3rem;
   font-weight: 800;
+  /* 띄어쓰기가 없는 일본어도 칸 끝에서 줄을 바꾼다 */
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .chip-ko {
   font-size: 0.95rem;
@@ -2217,8 +2228,17 @@
   min-width: 0;
 }
 
+/* 단어 + 뒤따르는 문장 부호(。) 묶음: 그 사이에서는 줄을 바꾸지 않는다 */
+.ja-nobreak {
+  white-space: nowrap;
+}
+
 .word-tap {
   display: inline;
+  /* 단어 버튼은 줄 중간에서 끊기지 않으므로, 화면보다 길면 버튼 안에서 줄을 바꾼다 */
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 2px 1px;
   border: none;
@@ -2924,6 +2944,10 @@ button.hero-art {
 }
 .story-en .speak-button {
   flex-shrink: 0;
+}
+/* 줄이 두 줄로 꺾여도 왼쪽부터 읽히게 (부모 카드의 가운데 정렬을 받지 않음) */
+.story-en .tappable {
+  text-align: left;
 }
 .story-ko,
 .story-ko-toggle {

@@ -8,6 +8,7 @@ import OrderAnswer from '../components/OrderAnswer'
 import SpeakButton from '../components/SpeakButton'
 import Ja, { JaTappable } from '../components/Ja'
 import type { CoachLines, Lesson, Question, Story } from '../content/types'
+import { plainJa } from '../content/ja'
 import { usesHearts as kindUsesHearts, type SessionKind } from '../game/progress'
 import { playSfx } from '../sound/sfx'
 import { speak, speechSupported } from '../sound/speech'
@@ -200,7 +201,7 @@ function QuestionTurn({ question, session, coachLine, isRetry, onCheck, onNext }
           <PassageCard key={question.passage.title} passage={question.passage} reveal={feedback} />
         )}
         {question.type === 'choice' && (
-          <p className={`question-main ${question.passage ? 'is-reading' : ''}`}>
+          <p className={`question-main ${question.passage ? 'is-reading' : ''} ${[...plainJa(question.question)].length > 8 ? 'is-long' : ''}`}>
             <Ja text={question.question} />
             {questionSpeech(question) && <SpeakButton text={question.question} className="inline" />}
           </p>

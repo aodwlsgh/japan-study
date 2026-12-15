@@ -39,7 +39,7 @@ describe('검사기가 실수를 진짜로 잡아내는지 (일본어)', () => {
   it('빈칸 개수 오류', () => expect(run({ ...ok, sentence: 'わたし/は/___/___。' }).join()).toContain('빈칸(___)이 2개'))
   it('문장 끝 부호 빠짐', () => expect(run({ ...ok, sentence: 'わたし/は/{学生|がくせい}/___' }).join()).toContain('문장 끝'))
   it('영어 문장 부호', () => expect(run({ ...ok, sentence: 'わたし/は/{学生|がくせい}/___.' }).join()).toContain('영어 문장 부호'))
-  it('단어 경계 / 가 없는 긴 문장', () => expect(run({ ...ok, sentence: 'わたしは{学生|がくせい}___。' }).join()).toContain('단어 경계'))
+  it('단어 경계 / 가 없는 긴 문장', () => expect(run({ ...ok, sentence: 'わたしは{学生|がくせい}で{日本語|にほんご}の___。' }).join()).toContain('단어 경계'))
   it('후리가나 없는 한자', () => expect(run({ ...ok, sentence: 'わたし/は/学生/___。' }).join()).toContain('후리가나 없는 한자'))
   it('후리가나 읽기에 한글', () => expect(run({ ...ok, sentence: 'わたし/は/{学生|학생}/___。' }).join()).toContain('가나로만'))
   it('후리가나 괄호 짝', () => expect(run({ ...ok, sentence: 'わたし/は/{学生|がくせい/___。' }).join()).toContain('짝'))
@@ -154,5 +154,14 @@ describe('단계 완료 선물', () => {
     const warmup = curriculum.stages[0].units.find((u) => u.id === WARMUP_UNIT)?.lessons ?? []
     expect(warmup.length).toBeGreaterThan(0)
     for (const st of stageLessons(curriculum)) for (const id of warmup) expect(st.lessons).not.toContain(id)
+  })
+})
+
+describe('한 단어짜리 문장', () => {
+  it('はじめまして。 처럼 짧은 한 단어 문장은 / 없이도 통과', () => {
+    const q = { id: 'y', type: 'blank', level: 1, prompt: 'p', hint: 'h', explanation: 'e',
+      sentence: 'はじめまして。/___/です。', translation: '처음 뵙겠습니다. 김이에요.', choices: ['キム', 'は'], answer: 0 }
+    const problems = validateLessons([{ id: 'l2', title: 't', intro: 'i', questions: [q] } as unknown as Lesson])
+    expect(problems.map((p) => p.message).join()).not.toContain('단어 경계')
   })
 })

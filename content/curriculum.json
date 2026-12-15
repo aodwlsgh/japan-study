@@ -182,6 +182,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage6",
+      "title": "6단계 형용사",
+      "units": [
+        {
+          "id": "s6-u1",
+          "title": "い형용사",
+          "lessons": [
+            "a-i",
+            "a-kunai"
+          ]
+        },
+        {
+          "id": "s6-u2",
+          "title": "な형용사",
+          "lessons": [
+            "a-na",
+            "a-mod"
+          ]
+        },
+        {
+          "id": "s6-u3",
+          "title": "지난 일과 여행",
+          "lessons": [
+            "a-katta",
+            "a-review",
+            "a-story"
+          ]
+        }
+      ]
     }
   ]
 }

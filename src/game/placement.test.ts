@@ -31,7 +31,7 @@ describe('수준 진단 테스트', () => {
 
 describe('수준 진단 테스트와 이야기 레슨', () => {
   it('이야기 레슨은 진단 문제에서 빼지만, 유닛을 통과하면 함께 열림', () => {
-    const storyLesson: Lesson = { ...lesson('s', [q('s1', 2)]), story: { title: 't', picture: '📖', lines: [{ en: 'Hi.', ko: '안녕.' }] } }
+    const storyLesson: Lesson = { ...lesson('s', [q('s1', 2)]), story: { title: 't', picture: '📖', lines: [{ ja: 'こんにちは。', ko: '안녕.' }] } }
     const u: PlacementUnit[] = [{ id: 'u', title: 'u', lessons: [lesson('a', [q('a1', 2)]), storyLesson] }]
     expect(buildPlacementTest(u).map((x) => x.id)).toEqual(['a1'])
     expect(placementOutcome(u, { a1: true }).lessons).toEqual(['a', 's'])

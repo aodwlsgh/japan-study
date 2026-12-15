@@ -1,3 +1,5 @@
+import Ja from './Ja'
+
 type Props = {
   /** 섞인 단어들 */
   bank: string[]
@@ -8,12 +10,12 @@ type Props = {
   onChange: (picked: number[]) => void
 }
 
-/** 단어 순서 맞추기: 아래 단어를 누르면 위 줄로 올라가고, 위 단어를 누르면 다시 내려온다 */
+/** 단어 순서 맞추기: 아래 조각을 누르면 위 줄로 올라가고, 위 조각을 누르면 다시 내려온다 (일본어는 띄어 쓰지 않으니 조각이 붙어 보이게) */
 export default function OrderAnswer({ bank, picked, ending, locked, onChange }: Props) {
   return (
     <div className="order">
       <div className="order-line" aria-label="내가 만든 문장">
-        {picked.length === 0 && <span className="order-placeholder">아래 단어를 순서대로 눌러 주세요</span>}
+        {picked.length === 0 && <span className="order-placeholder">아래 조각을 순서대로 눌러 주세요</span>}
         {picked.map((bankIndex, pos) => (
           <button
             key={bankIndex}
@@ -21,7 +23,7 @@ export default function OrderAnswer({ bank, picked, ending, locked, onChange }: 
             disabled={locked}
             onClick={() => onChange(picked.filter((_, p) => p !== pos))}
           >
-            {bank[bankIndex]}
+            <Ja text={bank[bankIndex]} />
           </button>
         ))}
         {picked.length === bank.length && <span className="order-ending">{ending}</span>}
@@ -37,7 +39,7 @@ export default function OrderAnswer({ bank, picked, ending, locked, onChange }: 
               aria-hidden={used}
               onClick={() => onChange([...picked, i])}
             >
-              {word}
+              <Ja text={word} />
             </button>
           )
         })}

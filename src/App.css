@@ -1793,9 +1793,9 @@
   --pos: var(--pos-adj);
   --pos-bg: var(--pos-adj-bg);
 }
-.pos-be {
-  --pos: var(--pos-be);
-  --pos-bg: var(--pos-be-bg);
+.pos-particle {
+  --pos: var(--pos-particle);
+  --pos-bg: var(--pos-particle-bg);
 }
 .pos-box[class*='pos-'] {
   background: var(--pos-bg, var(--track));
@@ -2364,9 +2364,9 @@
   color: var(--pos-adj);
 }
 
-.word-pos-be {
-  background: var(--pos-be-bg);
-  color: var(--pos-be);
+.word-pos-particle {
+  background: var(--pos-particle-bg);
+  color: var(--pos-particle);
 }
 
 .segment {

@@ -7,12 +7,9 @@ const disk = loadContentFromDisk(process.cwd())
 const wordDict = mergeCourseIntoDict(disk.words, disk.course)
 
 describe('단어 모양과 보기', () => {
-  it('요일·언어·줄임말은 대문자로 보여 준다', () => {
-    expect(displayWord('i')).toBe('I')
-    expect(displayWord('monday')).toBe('Monday')
-    expect(displayWord('tv')).toBe('TV')
-    expect(displayWord('toeic')).toBe('TOEIC')
-    expect(displayWord('apple')).toBe('apple')
+  it('일본어 단어는 모양을 바꾸지 않는다', () => {
+    expect(displayWord('ねこ')).toBe('ねこ')
+    expect(displayWord('学生')).toBe('学生')
   })
 
   it('비슷한 뜻을 알아본다', () => {

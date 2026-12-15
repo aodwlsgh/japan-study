@@ -1,4 +1,4 @@
-// 따라 말하기: 폰의 음성 인식(SpeechRecognition)으로 내가 말한 영어를 글자로 받아 온다.
+// 따라 말하기: 폰의 음성 인식(SpeechRecognition)으로 내가 말한 일본어를 글자로 받아 온다.
 // - 아이폰 Safari는 webkitSpeechRecognition 이름으로 들어 있다 (iOS 14.5 이후).
 // - 홈 화면 앱에서도 되는지는 폰마다 확인이 필요하다 → 마이 탭 "🎤 마이크 시험".
 // - 알아듣기는 보통 인터넷(애플/구글 서버)이 필요하다.
@@ -51,7 +51,7 @@ export function toListenError(name: string | undefined): ListenError {
 
 /** 오류를 쉬운 말로 */
 export const LISTEN_ERROR_TEXT: Record<ListenError, string> = {
-  'not-supported': '이 폰(브라우저)에는 영어 알아듣기 기능이 없어요.',
+  'not-supported': '이 폰(브라우저)에는 일본어 알아듣기 기능이 없어요.',
   'not-allowed': '마이크나 음성 인식 사용이 허락되지 않았어요.',
   'no-speech': '목소리가 안 들렸어요. 조금 더 크게 말해 볼까요?',
   network: '음성 인식 서버에 연결하지 못했어요. 인터넷을 확인해 주세요.',
@@ -68,7 +68,7 @@ export function listenOnce(opts: { lang?: string; maxMs?: number } = {}): { resu
   const C = ctor()
   if (!C) return { result: Promise.resolve({ ok: false, error: 'not-supported' }), stop: () => {} }
   const rec = new C()
-  rec.lang = opts.lang ?? 'en-US'
+  rec.lang = opts.lang ?? 'ja-JP'
   rec.continuous = false
   rec.interimResults = false
   rec.maxAlternatives = 3

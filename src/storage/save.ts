@@ -40,8 +40,8 @@ export type SaveDataV2 = Omit<SaveDataV1, 'version'> & {
   streak: Streak
   /** 오늘 하루 기록 (날이 바뀌면 새로 시작) */
   daily: { day: string | null; questDone: boolean; xp: number; /** 오늘 따라 말하기를 끝냈는지 */ speakDone?: boolean }
-  /** autoSpeak: 답을 확인하면 영어 자동으로 읽기(없으면 꺼짐) / slowSpeak: 천천히 읽기(없으면 꺼짐) / voice: 직접 고른 영어 목소리(없으면 자동) */
-  settings: { sound: boolean; autoSpeak?: boolean; slowSpeak?: boolean; voice?: string; /** true면 친구 랭킹에서 빠짐 (없으면 참여) */ leagueOff?: boolean }
+  /** autoSpeak: 답을 확인하면 일본어 자동으로 읽기(없으면 꺼짐) / slowSpeak: 천천히 읽기(없으면 꺼짐) / voice: 직접 고른 일본어 목소리(없으면 자동) */
+  settings: { sound: boolean; autoSpeak?: boolean; slowSpeak?: boolean; voice?: string; /** 한자 위 작은 읽기 글자 (없으면 켜짐) */ furigana?: boolean; /** true면 친구 랭킹에서 빠짐 (없으면 참여) */ leagueOff?: boolean }
   /** 책갈피: 중간에 멈춘 레슨/퀘스트를 이어 풀기 위한 정보 (이름표 → 책갈피) */
   bookmarks: Record<string, SavedBookmark>
   /** 백업 기록 (없으면 아직 백업 안 함) */

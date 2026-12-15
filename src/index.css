@@ -7,6 +7,25 @@
   font-display: swap;
 }
 
+/* 일본어 글꼴: Noto Sans JP (OFL 무료 글꼴). 가나·일본어 부호 + 앱에 나오는 한자만 남긴 파일 (scripts/make-jp-font.py)
+   원티드 산스에는 일본어 글자가 없어서, 일본어 글자만 이 글꼴로 그린다 (unicode-range) */
+@font-face {
+  font-family: 'Noto Sans JP Sub';
+  src: url('./assets/fonts/NotoSansJP-500.woff2') format('woff2');
+  font-weight: 100 599;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3041-309F, U+30A0-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF01-FF5E;
+}
+@font-face {
+  font-family: 'Noto Sans JP Sub';
+  src: url('./assets/fonts/NotoSansJP-700.woff2') format('woff2');
+  font-weight: 600 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3041-309F, U+30A0-30FF, U+3400-4DBF, U+4E00-9FFF, U+FF01-FF5E;
+}
+
 :root {
   /* 색깔과 모양은 모두 여기(디자인 토큰)에서 정한다. 색을 바꾸고 싶으면 여기만 고치면 앱 전체가 바뀐다. */
   --bg: #f3f5f8;
@@ -54,8 +73,8 @@
   --pos-verb-bg: #ffe8f0;
   --pos-adj: #23702f;
   --pos-adj-bg: #e4f5e8;
-  --pos-be: #6338d4;
-  --pos-be-bg: #efe9ff;
+  --pos-particle: #6338d4;
+  --pos-particle-bg: #efe9ff;
 
   --gold: #ffd84d;
   --gold-dark: #e0ad00;
@@ -72,7 +91,7 @@
   /* 모양: 둥글기 배율, 입체 버튼 두께 배율 */
   --round: 1.1;
   --depth: 1;
-  font-family: 'Wanted Sans', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  font-family: 'Wanted Sans', 'Noto Sans JP Sub', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Apple SD Gothic Neo', sans-serif;
   font-weight: 500;
   font-feature-settings: 'tnum' 0;
   letter-spacing: -0.01em;
@@ -99,4 +118,28 @@ body,
 body {
   min-height: 100dvh;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* 일본어 글자: lang="ja" 를 붙여야 한자가 중국식이 아니라 일본식 모양으로 나온다.
+   일본어 글꼴을 먼저 써서 가나·한자가 한 글꼴로 고르게 보이게 한다 (한글은 원티드 산스로) */
+:lang(ja) {
+  font-family: 'Noto Sans JP Sub', 'Hiragino Sans', 'Wanted Sans', -apple-system, sans-serif;
+  letter-spacing: 0;
+}
+
+/* 후리가나 (한자 위 작은 읽기 글자) */
+ruby {
+  ruby-position: over;
+}
+rt {
+  font-size: 0.5em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--muted, #6b7280);
+  user-select: none;
+}
+/* 마이 탭에서 후리가나를 끄면 읽기 글자를 숨긴다 */
+.furigana-off rt {
+  display: none;
 }

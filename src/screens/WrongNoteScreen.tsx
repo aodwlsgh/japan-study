@@ -1,5 +1,5 @@
 import Dalkong from '../components/Dalkong'
-import TappableText from '../components/WordTap'
+import Ja, { JaTappable } from '../components/Ja'
 import { answerSpeech } from '../engine/grade'
 import type { Question } from '../content/types'
 import { scheduleText, type ReviewCard } from '../game/review'
@@ -49,10 +49,10 @@ export default function WrongNoteScreen({ save, today, cards, findQuestion, onRe
               <NoteBody q={q} />
               {answerSpeech(q) && (
                 <p className="note-tap">
-                  <TappableText text={answerSpeech(q)!} />
+                  <JaTappable text={answerSpeech(q)!} />
                 </p>
               )}
-              <p className="note-explain">{q.explanation}</p>
+              <p className="note-explain"><Ja text={q.explanation} /></p>
             </li>
           )
         })}
@@ -66,7 +66,7 @@ function NoteBody({ q }: { q: Question }) {
     case 'choice':
       return (
         <p className="note-main">
-          <b>{q.question}</b> → <span className="note-answer">{q.choices[q.answer]}</span>
+          <b><Ja text={q.question} /></b> → <span className="note-answer"><Ja text={q.choices[q.answer]} /></span>
         </p>
       )
     case 'blank': {
@@ -74,11 +74,11 @@ function NoteBody({ q }: { q: Question }) {
       return (
         <>
           <p className="note-main">
-            {before}
-            <span className="note-answer">{q.choices[q.answer]}</span>
-            {after}
+            <Ja text={before} />
+            <span className="note-answer"><Ja text={q.choices[q.answer]} /></span>
+            <Ja text={after} />
           </p>
-          <p className="note-trans">{q.translation}</p>
+          <p className="note-trans"><Ja text={q.translation} /></p>
         </>
       )
     }
@@ -87,20 +87,19 @@ function NoteBody({ q }: { q: Question }) {
         <>
           <p className="note-main">
             <span className="note-answer">
-              {q.words.join(' ')}
-              {q.ending}
+              <Ja text={q.words.join('') + q.ending} />
             </span>
           </p>
-          <p className="note-trans">{q.translation}</p>
+          <p className="note-trans"><Ja text={q.translation} /></p>
         </>
       )
     case 'listen':
       return (
         <>
           <p className="note-main">
-            <b>{q.audio}</b> → <span className="note-answer">{q.choices[q.answer]}</span>
+            <b><Ja text={q.audio} /></b> → <span className="note-answer"><Ja text={q.choices[q.answer]} /></span>
           </p>
-          <p className="note-trans">{q.translation}</p>
+          <p className="note-trans"><Ja text={q.translation} /></p>
         </>
       )
   }

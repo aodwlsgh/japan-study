@@ -1,3 +1,4 @@
+import { HANGUL, hasJapanese } from '../content/ja.ts'
 import type { Question } from '../content/types.ts'
 
 /** 사용자가 고른 답 */
@@ -27,20 +28,30 @@ export function correctAnswerText(question: Question): string {
     case 'blank':
       return question.sentence.replace('___', question.choices[question.answer])
     case 'order':
-      return question.words.join(' ') + question.ending
+      // 조각 사이에 단어 경계 / 를 넣어 둔다 (화면에는 안 보이고 띄어쓰기도 없음, 조각마다 눌러서 뜻 보기)
+      return question.words.join('/') + question.ending
     case 'listen':
       return question.choices[question.answer]
   }
 }
 
-const HANGUL = /[ㄱ-ㆎ가-힣]/
+/** 일본어만 들어 있는 글 (한글이 섞이면 읽지 않는다) */
+function speakable(text: string): boolean {
+  return hasJapanese(text) && !HANGUL.test(text)
+}
 
-/** 답을 확인한 뒤 달콩이가 읽어 줄 영어 (읽을 영어가 없으면 null) */
+/** 답을 확인한 뒤 달콩이가 읽어 줄 일본어 (읽을 일본어가 없으면 null) */
 export function answerSpeech(question: Question): string | null {
   switch (question.type) {
-    case 'choice':
-      if (!HANGUL.test(question.question)) return question.question
-      return HANGUL.test(question.choices[question.answer]) ? null : question.choices[question.answer]
+    case 'choice': {
+      const answer = question.choices[question.answer]
+      // 한자 읽기 문제(山 → やま): 정답 읽기를 후리가나로 붙여서 읽는다 (목소리가 다른 읽기(さん)로 읽지 않게)
+      if (question.bare && /^[\u4E00-\u9FFF\u3400-\u4DBF\u3005]+$/.test(question.question) && speakable(answer) && !/[{]/.test(answer)) {
+        return `{${question.question}|${answer}}`
+      }
+      if (speakable(question.question)) return question.question
+      return speakable(answer) ? answer : null
+    }
     case 'blank':
     case 'order':
       return correctAnswerText(question)
@@ -50,9 +61,9 @@ export function answerSpeech(question: Question): string | null {
   }
 }
 
-/** 문제 화면에 🔊 버튼으로 읽어 줄 영어 (답을 알려 주지 않는 것만. 없으면 null) */
+/** 문제 화면에 🔊 버튼으로 읽어 줄 일본어 (답을 알려 주지 않는 것만. 없으면 null) */
 export function questionSpeech(question: Question): string | null {
-  if (question.type === 'choice' && !HANGUL.test(question.question)) return question.question
+  if (question.type === 'choice' && !question.bare && speakable(question.question)) return question.question
   if (question.type === 'listen') return question.audio
   return null
 }

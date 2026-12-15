@@ -4,7 +4,7 @@ import type { Lesson } from '../content/types'
 import { speak, speechSupported } from '../sound/speech'
 import CoachBubble from './CoachBubble'
 import SpeakButton from './SpeakButton'
-import TappableText from './WordTap'
+import Ja, { JaTappable } from './Ja'
 
 type Props = {
   lesson: Lesson
@@ -43,13 +43,13 @@ export default function StoryReader({ lesson, mode, onDone, onQuit }: Props) {
         <p className="story-picture" aria-hidden="true">
           {story.picture}
         </p>
-        <h2 className="story-title">{story.title}</h2>
+        <h2 className="story-title"><Ja text={story.title} /></h2>
         {speechSupported() && (
           <div className="story-play">
-            <button type="button" className="big-button soft" onClick={() => speak(story.lines.map((l) => l.en).join(' '))}>
+            <button type="button" className="big-button soft" onClick={() => speak(story.lines.map((l) => l.ja).join(''))}>
               <Icon name="speaker" /> 전체 듣기
             </button>
-            <button type="button" className="big-button soft" onClick={() => speak(story.lines.map((l) => l.en).join(' '), { slow: true })}>
+            <button type="button" className="big-button soft" onClick={() => speak(story.lines.map((l) => l.ja).join(''), { slow: true })}>
               <Icon name="slow" /> 천천히
             </button>
           </div>
@@ -58,8 +58,8 @@ export default function StoryReader({ lesson, mode, onDone, onQuit }: Props) {
           {story.lines.map((line, i) => (
             <li key={i} className="story-line">
               <div className="story-en">
-                <TappableText text={line.en} />
-                <SpeakButton text={line.en} />
+                <JaTappable text={line.ja} />
+                <SpeakButton text={line.ja} />
               </div>
               {showKo.has(i) ? (
                 <button type="button" className="story-ko" onClick={() => toggle(i)}>

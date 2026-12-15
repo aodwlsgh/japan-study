@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import Icon from './Icon'
 import { wordDict } from '../content'
-import { displayWord, lookupWord, POS_LABEL } from '../content/words'
+import { lookupWord, POS_LABEL, wordMarkup } from '../content/words'
+import Ja from './Ja'
 import SpeakButton from './SpeakButton'
 import { useWordBank } from './word-bank'
 
@@ -15,14 +16,14 @@ export default function WordSheet({ surface, onClose }: { surface: string; onClo
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   if (!found || !bank) return null
-  const head = displayWord(found.head)
+  const head = wordMarkup(wordDict, found.head)
   const saved = bank.has(found.head)
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="word-sheet" role="dialog" aria-modal="true" aria-label={`${head} 뜻`} onClick={(e) => e.stopPropagation()}>
+      <div className="word-sheet" role="dialog" aria-modal="true" aria-label={`${found.head} 뜻`} onClick={(e) => e.stopPropagation()}>
         <div className="word-sheet-head">
-          <b lang="en" className="word-sheet-word">
-            {head}
+          <b className="word-sheet-word">
+            <Ja text={head} />
           </b>
           <SpeakButton text={head} />
           <SpeakButton text={head} slow />
@@ -32,7 +33,7 @@ export default function WordSheet({ surface, onClose }: { surface: string; onClo
         <p className="word-sheet-ko">{found.entry.ko}</p>
         {found.note && (
           <p className="word-sheet-note">
-            <span lang="en">{found.surface}</span> → <span lang="en">{head}</span>: {found.note}
+            <Ja text={found.surface} /> → <Ja text={head} />: <Ja text={found.note} />
           </p>
         )}
         <button className={`big-button ${saved ? 'soft' : ''}`} onClick={() => bank.toggle(found.head)}>

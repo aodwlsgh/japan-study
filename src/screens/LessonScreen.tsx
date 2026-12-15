@@ -6,7 +6,7 @@ import ConceptCards from '../components/ConceptCards'
 import StoryReader from '../components/StoryReader'
 import OrderAnswer from '../components/OrderAnswer'
 import SpeakButton from '../components/SpeakButton'
-import TappableText from '../components/WordTap'
+import Ja, { JaTappable } from '../components/Ja'
 import type { CoachLines, Lesson, Question, Story } from '../content/types'
 import { usesHearts as kindUsesHearts, type SessionKind } from '../game/progress'
 import { playSfx } from '../sound/sfx'
@@ -21,7 +21,7 @@ type Props = {
   coach: CoachLines
   hearts: number
   sound: boolean
-  /** 답을 확인하면 정답 영어를 자동으로 읽어 줄지 */
+  /** 답을 확인하면 정답 일본어를 자동으로 읽어 줄지 */
   autoSpeak: boolean
   /** 문제 하나를 풀 때마다 (바로 저장) */
   onAnswered: (record: AnswerRecord, session: SessionState) => void
@@ -65,7 +65,7 @@ export default function LessonScreen(props: Props) {
     const next = submitAnswer(session, answer, new Date())
     setCoachLine(pick(next.lastCorrect ? coach.praise : coach.encourage, Math.random))
     playSfx(next.lastCorrect ? 'correct' : 'wrong', sound)
-    // 정답 영어 읽어 주기 (효과음과 겹치지 않게 조금 뒤에)
+    // 정답 일본어 읽어 주기 (효과음과 겹치지 않게 조금 뒤에)
     const said = answerSpeech(question)
     if (autoSpeak && said) window.setTimeout(() => speak(said), sound ? 450 : 0)
     onAnswered(next.records[next.records.length - 1], next)
@@ -183,14 +183,14 @@ function QuestionTurn({ question, session, coachLine, isRetry, onCheck, onNext }
         {!feedback && (
           <>
             {isRetry && <span className="retry-tag">다시 도전</span>}
-            {question.prompt}
+            <Ja text={question.prompt} />
           </>
         )}
         {feedback && correct && coachLine}
         {feedback && !correct && (
           <>
             {coachLine}
-            <span className="coach-hint">힌트: {question.hint}</span>
+            <span className="coach-hint">힌트: <Ja text={question.hint} /></span>
           </>
         )}
       </CoachBubble>
@@ -201,29 +201,29 @@ function QuestionTurn({ question, session, coachLine, isRetry, onCheck, onNext }
         )}
         {question.type === 'choice' && (
           <p className={`question-main ${question.passage ? 'is-reading' : ''}`}>
-            {question.question}
+            <Ja text={question.question} />
             {questionSpeech(question) && <SpeakButton text={question.question} className="inline" />}
           </p>
         )}
         {question.type === 'listen' && <ListenBox key={question.id} audio={question.audio} reveal={feedback} />}
         {question.type === 'blank' && (
           <>
-            <p className="question-sentence">
+            <p className="question-sentence" lang="ja">
               {question.sentence.split('___').map((part, i) =>
                 i === 0 ? (
-                  part
+                  <Ja key={i} text={part} />
                 ) : (
                   <span key={i}>
-                    <span className="blank">{selected !== null ? question.choices[selected] : '    '}</span>
-                    {part}
+                    <span className="blank">{selected !== null ? <Ja text={question.choices[selected]} /> : '\u3000\u3000'}</span>
+                    <Ja text={part} />
                   </span>
                 ),
               )}
             </p>
-            <p className="question-translation">{question.translation}</p>
+            <p className="question-translation"><Ja text={question.translation} /></p>
           </>
         )}
-        {question.type === 'order' && <p className="question-translation big">{question.translation}</p>}
+        {question.type === 'order' && <p className="question-translation big"><Ja text={question.translation} /></p>}
 
         {question.type === 'order' ? (
           <OrderAnswer bank={bank} picked={picked} ending={question.ending} locked={feedback} onChange={setPicked} />
@@ -247,21 +247,21 @@ function QuestionTurn({ question, session, coachLine, isRetry, onCheck, onNext }
               </span>
               {correct ? '정답이에요' : '아쉬워요'}
             </p>
-            {!correct && <p className="feedback-answer">정답: {correctAnswerText(question)}</p>}
+            {!correct && <p className="feedback-answer">정답: <Ja text={correctAnswerText(question)} /></p>}
             {question.type === 'listen' && (
               <p className="feedback-answer">
-                {question.audio} = {question.translation}
+                <Ja text={question.audio} /> = <Ja text={question.translation} />
               </p>
             )}
             {answerSpeech(question) && (
               <p className="feedback-listen">
                 <SpeakButton text={answerSpeech(question)!} />
                 <SpeakButton text={answerSpeech(question)!} slow />
-                <TappableText text={answerSpeech(question)!} />
+                <JaTappable text={answerSpeech(question)!} />
               </p>
             )}
             {answerSpeech(question) && !question.id.startsWith('word:') && <p className="feedback-tip">밑줄 친 단어를 누르면 뜻을 보고 단어장에 담을 수 있어요</p>}
-            <p className="feedback-explain">{question.explanation}</p>
+            <p className="feedback-explain"><Ja text={question.explanation} /></p>
           </div>
         )}
         {feedback ? (
@@ -284,19 +284,19 @@ function QuestionTurn({ question, session, coachLine, isRetry, onCheck, onNext }
  */
 function PassageCard({ passage, reveal }: { passage: Story; reveal: boolean }) {
   const [showKo, setShowKo] = useState(false)
-  const whole = passage.lines.map((l) => l.en).join(' ')
+  const whole = passage.lines.map((l) => l.ja).join('')
   return (
     <div className="passage">
       <p className="passage-head">
         <span className="passage-picture" aria-hidden>
           {passage.picture}
         </span>
-        <span className="passage-title">{passage.title}</span>
+        <span className="passage-title"><Ja text={passage.title} /></span>
         <SpeakButton text={whole} className="inline" />
       </p>
       {passage.lines.map((line, i) => (
-        <p key={i} className="passage-line" lang="en">
-          {reveal ? <TappableText text={line.en} /> : line.en}
+        <p key={i} className="passage-line" lang="ja">
+          {reveal ? <JaTappable text={line.ja} /> : <Ja text={line.ja} />}
           {reveal && showKo && (
             <span className="passage-ko" lang="ko">
               {line.ko}
@@ -334,11 +334,11 @@ function ListenBox({ audio, reveal }: { audio: string; reveal: boolean }) {
           </button>
         </div>
       ) : (
-        <p className="listen-note">이 폰에서는 영어 목소리를 찾지 못했어요. 글자를 보고 풀어 주세요.</p>
+        <p className="listen-note">이 폰에서는 일본어 목소리를 찾지 못했어요. 글자를 보고 풀어 주세요. (마이 탭에서 목소리 넣는 법을 볼 수 있어요)</p>
       )}
       {showText || reveal ? (
-        <p className="listen-text" lang="en">
-          {audio}
+        <p className="listen-text" lang="ja">
+          <Ja text={audio} />
         </p>
       ) : (
         <button type="button" className="text-button listen-peek" onClick={() => setShowText(true)}>

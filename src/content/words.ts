@@ -1,12 +1,14 @@
 // 단어 사전 (content/words.json) 다루기.
-// 사전의 열쇠는 문장 속에 나오는 모양 그대로(소문자)다. 예: "drinks"
-//  - 기본형(표제어): { ko: 뜻, pos: 품사 }
-//  - 바뀐 모양: { of: 기본형, note: 어떻게 바뀌었는지 }  예: drinks → drink
+// 사전의 열쇠는 문장 속에 나오는 조각 모양 그대로다 (후리가나 표기 없이). 예: "食べます"
+//  - 기본형(표제어): { ko: 뜻, pos: 품사, kana: 읽기 (한자가 있을 때) }
+//  - 바뀐 모양: { of: 기본형, note: 어떻게 바뀌었는지 }  예: 食べます → 食べる (ます형)
 // 단어장에는 항상 기본형으로 담는다.
+import { HIRAGANA, KANJI, KATAKANA, pieceKey, splitJaPieces } from './ja.ts'
 import type { ChoiceQuestion } from './types.ts'
 
-export type WordPos = 'noun' | 'verb' | 'adj' | 'be' | 'pron' | 'other'
-export type HeadEntry = { ko: string; pos: WordPos }
+export type WordPos = 'noun' | 'verb' | 'adj' | 'particle' | 'pron' | 'greet' | 'other'
+/** kana: 한자가 들어 있는 단어의 읽기 (후리가나로 보여 줌) */
+export type HeadEntry = { ko: string; pos: WordPos; kana?: string }
 export type FormEntry = { of: string; note: string }
 export type WordDict = Record<string, HeadEntry | FormEntry>
 
@@ -14,15 +16,16 @@ export const POS_LABEL: Record<WordPos, string> = {
   noun: '명사 · 이름표',
   verb: '동사 · 움직임',
   adj: '형용사 · 꾸미기',
-  be: 'be동사',
+  particle: '조사 · 뒤에 붙는 말',
   pron: '대명사 · 이름 대신',
+  greet: '인사말',
   other: '기타',
 }
 
 /** 단어장 문제 id 앞에 붙는 이름표 (일반 문제와 구별) */
 export const WORD_ID_PREFIX = 'word:'
 
-/** 거꾸로 문제(뜻 → 영어) id 끝에 붙는 이름표: word:apple:r */
+/** 거꾸로 문제(뜻 → 일본어) id 끝에 붙는 이름표: word:学生:r */
 export const REVERSE_SUFFIX = ':r'
 
 export function isWordId(id: string): boolean {
@@ -46,9 +49,9 @@ export function isHead(e: HeadEntry | FormEntry | undefined): e is HeadEntry {
 }
 
 export type LookupResult = {
-  /** 문장에 나온 모양 (예: drinks) */
+  /** 문장에 나온 모양 (예: 食べます) */
   surface: string
-  /** 기본형 (예: drink) */
+  /** 기본형 (예: 食べる) */
   head: string
   entry: HeadEntry
   /** 바뀐 모양이면 설명 */
@@ -57,7 +60,7 @@ export type LookupResult = {
 
 /** 문장 속 단어 하나의 뜻 찾기 (사전에 없으면 null) */
 export function lookupWord(dict: WordDict, word: string): LookupResult | null {
-  const surface = word.toLowerCase()
+  const surface = word
   const e = dict[surface]
   if (!e) return null
   if (isHead(e)) return { surface, head: surface, entry: e }
@@ -65,18 +68,15 @@ export function lookupWord(dict: WordDict, word: string): LookupResult | null {
   return isHead(head) ? { surface, head: e.of, entry: head, note: e.note } : null
 }
 
-/** 언제나 대문자로 쓰는 단어 (요일, 달, 나라·언어 이름 등) */
-const CAPITALIZED = new Set([
-  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
-  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
-  'english', 'korean', 'korea', 'japanese', 'japan', 'chinese', 'china', 'america', 'american', 'seoul', 'busan', 'jeju',
-])
-const ALL_CAPS: Record<string, string> = { i: 'I', "i'm": "I'm", tv: 'TV', toeic: 'TOEIC', ok: 'OK', id: 'ID' }
-
-/** 화면에 보여 줄 단어 모양 (i → I, monday → Monday, tv → TV) */
+/** 화면에 보여 줄 단어 모양 (일본어는 그대로. 토익 앱 시절 대문자 처리는 뺐다) */
 export function displayWord(head: string): string {
-  if (ALL_CAPS[head]) return ALL_CAPS[head]
-  return CAPITALIZED.has(head) ? head[0].toUpperCase() + head.slice(1) : head
+  return head
+}
+
+/** 후리가나 표기를 붙인 단어: 学生 → {学生|がくせい} (한자가 없거나 읽기가 없으면 그대로) */
+export function wordMarkup(dict: WordDict, head: string): string {
+  const e = dict[head]
+  return isHead(e) && e.kana && KANJI.test(head) ? `{${head}|${e.kana}}` : head
 }
 
 /** 뜻 조각 나누기: "할인 (가격을 깎음), 세일" → ["할인", "세일"] */
@@ -96,22 +96,6 @@ export function meaningsOverlap(a: string, b: string): boolean {
   return pa.some((x) => pb.some((y) => x === y || (Math.min(x.length, y.length) >= 2 && (x.includes(y) || y.includes(x)))))
 }
 
-export type Segment = { text: string; word: boolean }
-
-/** 영어 문장을 "단어 / 나머지(띄어쓰기·문장 부호)" 조각으로 나눈다 */
-export function splitWords(text: string): Segment[] {
-  const out: Segment[] = []
-  const re = /[A-Za-z]+(?:'[A-Za-z]+)?/g
-  let last = 0
-  for (const m of text.matchAll(re)) {
-    if (m.index > last) out.push({ text: text.slice(last, m.index), word: false })
-    out.push({ text: m[0], word: true })
-    last = m.index + m[0].length
-  }
-  if (last < text.length) out.push({ text: text.slice(last), word: false })
-  return out
-}
-
 /** 글자에서 만든 고정 주사위 (같은 단어는 언제나 같은 보기 순서 → 이어 풀기 때도 같은 문제) */
 function seeded(seed: string): () => number {
   let h = 0x811c9dc5
@@ -126,8 +110,8 @@ function seeded(seed: string): () => number {
 
 /**
  * 단어장 "뜻 맞히기" 문제 만들기
- *  - 기본: 영어 단어를 보고 한국어 뜻 4개 중 고르기
- *  - reverse: 한국어 뜻을 보고 영어 단어 4개 중 고르기
+ *  - 기본: 일본어 단어를 보고 한국어 뜻 4개 중 고르기
+ *  - reverse: 한국어 뜻을 보고 일본어 단어 4개 중 고르기
  */
 export function makeWordQuestion(dict: WordDict, head: string, reverse = false): ChoiceQuestion | null {
   const entry = dict[head]
@@ -149,12 +133,12 @@ export function makeWordQuestion(dict: WordDict, head: string, reverse = false):
   const rest = shuffle(others.filter(([, e]) => e.pos !== entry.pos))
   const wrong: string[] = []
   for (const [w, e] of [...same, ...rest]) {
-    const shown = reverse ? displayWord(w) : e.ko
+    const shown = reverse ? wordMarkup(dict, w) : e.ko
     if (!wrong.includes(shown)) wrong.push(shown)
     if (wrong.length === 3) break
   }
   if (wrong.length < 3) return null
-  const word = displayWord(head)
+  const word = wordMarkup(dict, head)
   const answer = Math.floor(random() * 4)
   const choices = [...wrong]
   choices.splice(answer, 0, reverse ? word : entry.ko)
@@ -163,7 +147,7 @@ export function makeWordQuestion(dict: WordDict, head: string, reverse = false):
     return {
       ...base,
       id: WORD_ID_PREFIX + head + REVERSE_SUFFIX,
-      prompt: '이 뜻을 가진 영어 단어는 무엇일까요?',
+      prompt: '이 뜻을 가진 일본어 단어는 무엇일까요?',
       question: entry.ko,
       hint: `${POS_LABEL[entry.pos]} 단어예요. 보기를 하나씩 소리 내어 읽어 봐요.`,
     }
@@ -182,8 +166,10 @@ export function checkDict(dict: WordDict): string[] {
   const problems: string[] = []
   const seen = new Map<string, string>()
   for (const [key, e] of Object.entries(dict)) {
-    if (key !== key.toLowerCase()) problems.push(`words.json: "${key}" 는 소문자로 적어야 해요`)
+    if (/[{}|/]/.test(key)) problems.push(`words.json: "${key}" 열쇠에는 후리가나 표기나 / 를 쓰지 않아요 (보이는 글자 그대로)`)
     if (isHead(e)) {
+      if (KANJI.test(key) && !e.kana) problems.push(`words.json: "${key}" 는 한자가 있어서 kana(읽기)를 적어야 해요`)
+      if (e.kana !== undefined && [...e.kana].some((c) => !HIRAGANA.test(c) && !KATAKANA.test(c))) problems.push(`words.json: "${key}" 의 kana는 가나로만 적어요`)
       if (!e.ko.trim()) problems.push(`words.json: "${key}" 의 뜻이 비어 있어요`)
       if (!(e.pos in POS_LABEL)) problems.push(`words.json: "${key}" 의 품사 "${e.pos}" 를 알 수 없어요`)
       const dup = seen.get(e.ko)
@@ -199,11 +185,11 @@ export function checkDict(dict: WordDict): string[] {
   return problems
 }
 
-/** 사전에 없는 단어 찾기 (영어 문장들 → 빠진 단어 목록) */
+/** 사전에 없는 조각 찾기 (/ 로 나눈 일본어 문장들 → 빠진 조각 목록) */
 export function missingWords(dict: WordDict, texts: string[]): string[] {
   const missing = new Set<string>()
   for (const t of texts) {
-    for (const s of splitWords(t)) if (s.word && !lookupWord(dict, s.text)) missing.add(s.text.toLowerCase())
+    for (const p of splitJaPieces(t)) if (p.word && !lookupWord(dict, pieceKey(p.markup))) missing.add(pieceKey(p.markup))
   }
   return [...missing].sort()
 }

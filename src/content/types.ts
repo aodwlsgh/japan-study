@@ -1,6 +1,7 @@
 // 학습 콘텐츠(JSON)의 모양을 정의한다. JSON 파일은 content/ 폴더에 있다.
+// 일본어 글자는 표기법을 따른다 (src/content/ja.ts): 후리가나 {漢字|かんじ}, 단어 경계 /, 빈칸 ___
 
-/** 1 = 초등 필수, 2 = 중학 기초, 3 = 토익 빈출 기초 */
+/** 문제 난이도: 1 = 쉬움, 2 = 보통, 3 = 어려움 (난이도 자동 조절에 씀) */
 export type Level = 1 | 2 | 3
 
 type QuestionBase = {
@@ -18,8 +19,13 @@ type QuestionBase = {
 /** 4지선다 / 뜻 고르기: 보기 중 하나를 고른다 */
 export type ChoiceQuestion = QuestionBase & {
   type: 'choice'
-  /** 크게 보여 줄 단어나 문장 */
+  /** 크게 보여 줄 단어나 문장 (일본어면 표기법대로) */
   question: string
+  /**
+   * 읽기 문제 (가나 보고 소리 고르기, 한자 읽기 고르기): 읽는 법이 곧 답이라서
+   * 문제 글자에 후리가나를 달지 않고(맨 한자 허용), 문제 화면의 🔊 버튼도 숨긴다. 답을 확인한 뒤에는 들을 수 있다.
+   */
+  bare?: true
   choices: string[]
   /** 정답 보기의 순서 번호 (0부터 시작) */
   answer: number
@@ -30,17 +36,12 @@ export type ChoiceQuestion = QuestionBase & {
 /** 빈칸 채우기: 문장 속 ___ 자리에 들어갈 말을 고른다 */
 export type BlankQuestion = QuestionBase & {
   type: 'blank'
-  /** ___ 가 정확히 한 번 들어 있는 영어 문장 */
+  /** ___ 가 정확히 한 번 들어 있는 일본어 문장 (단어 경계 / 로 나눔) */
   sentence: string
   /** 문장의 한국어 뜻 */
   translation: string
   choices: string[]
   answer: number
-  /**
-   * 질문-응답 듣기 (토익 Part 2): audio 는 질문이고, 보기는 그 질문에 알맞은 "대답" 들이다.
-   * (보통 듣기 문제는 audio = 정답 보기)
-   */
-  respond?: true
 }
 
 /** 단어 순서 맞추기: 섞인 단어를 눌러 문장을 완성한다 */
@@ -48,23 +49,23 @@ export type OrderQuestion = QuestionBase & {
   type: 'order'
   /** 만들 문장의 한국어 뜻 */
   translation: string
-  /** 올바른 순서의 단어들 (문장 부호 제외) */
+  /** 올바른 순서의 조각들 (문장 부호 제외). 일본어는 이어 붙이면(띄어쓰기 없이) 문장이 된다 */
   words: string[]
   /** 문장 끝 부호 */
-  ending: '.' | '?' | '!'
+  ending: '。' | '？' | '！'
 }
 
-/** 듣고 고르기: 영어를 듣고 들린 단어/문장이나 뜻을 고른다 */
+/** 듣고 고르기: 일본어를 듣고 들린 글자/단어/문장이나 뜻을 고른다 */
 export type ListenQuestion = QuestionBase & {
   type: 'listen'
-  /** 읽어 줄 영어 (단어나 문장) */
+  /** 읽어 줄 일본어 (글자, 단어, 문장) */
   audio: string
-  /** 영어 뜻 (답을 확인한 뒤 보여 줌) */
+  /** 한국어 뜻 (답을 확인한 뒤 보여 줌) */
   translation: string
   choices: string[]
   answer: number
   /**
-   * 질문-응답 듣기 (토익 Part 2): audio 는 질문이고, 보기는 그 질문에 알맞은 "대답" 들이다.
+   * 질문-응답 듣기: audio 는 질문이고, 보기는 그 질문에 알맞은 "대답" 들이다.
    * (보통 듣기 문제는 audio = 정답 보기)
    */
   respond?: true
@@ -72,15 +73,15 @@ export type ListenQuestion = QuestionBase & {
 
 export type Question = ChoiceQuestion | BlankQuestion | OrderQuestion | ListenQuestion
 
-/** 품사 색깔 표시: 명사(이름표) / 동사(움직임) / 형용사(꾸미기) / be동사 */
-export type PartTag = 'noun' | 'verb' | 'adj' | 'be'
+/** 품사 색깔 표시: 명사(이름표) / 동사(움직임) / 형용사(꾸미기) / 조사(뒤에 붙는 말) */
+export type PartTag = 'noun' | 'verb' | 'adj' | 'particle'
 
-/** 설명 카드 속 영어 예문 */
+/** 설명 카드 속 일본어 예문 */
 export type CardExample = {
-  /** 영어 문장 (대문자로 시작, . ? ! 로 끝) */
-  en: string
+  /** 일본어 문장 (표기법대로, 。？！ 로 끝) */
+  ja: string
   ko: string
-  /** 색깔로 표시할 단어 (예문 안에 그대로 들어 있어야 함) */
+  /** 색깔로 표시할 조각 (예문의 / 조각 중 하나와 보이는 글자가 같아야 함) */
   marks?: { word: string; tag: PartTag }[]
   /** true면 "틀린 문장" 예시 (❌ 표시) */
   wrong?: boolean
@@ -93,8 +94,8 @@ export type ConceptCard = {
   picture: string
   /** 쉬운 설명 (한 줄씩) */
   body: string[]
-  /** 단어 칩: 영어 단어 + 뜻 (+ 품사 색깔) */
-  chips?: { en: string; ko: string; tag?: PartTag }[]
+  /** 단어 칩: 일본어 (글자·단어) + 뜻/소리 (+ 품사 색깔) */
+  chips?: { ja: string; ko: string; tag?: PartTag }[]
   /** 짝 맞춤 표 (예: I → am) */
   table?: { head: [string, string]; rows: [string, string][] }
   examples?: CardExample[]
@@ -102,12 +103,12 @@ export type ConceptCard = {
   tip?: string
 }
 
-/** 짧은 이야기: 한 줄씩 영어 + 한국어 뜻 */
+/** 짧은 이야기: 한 줄씩 일본어 + 한국어 뜻 */
 export type Story = {
   title: string
   /** 이야기 위에 크게 보여 줄 그림 (이모지) */
   picture: string
-  lines: { en: string; ko: string }[]
+  lines: { ja: string; ko: string }[]
 }
 
 export type Lesson = {

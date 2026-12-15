@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { wordDict } from '../content'
-import { lookupWord, splitWords } from '../content/words'
+import { lookupWord } from '../content/words'
 import { useWordBank } from './word-bank'
 
 /** 누르면 뜻이 나오는 단어 하나 (사전에 없으면 그냥 글자) */
@@ -21,14 +21,5 @@ export function WordTap({ word, className = '', children }: { word: string; clas
     >
       {children ?? word}
     </button>
-  )
-}
-
-/** 영어 문장: 단어마다 눌러서 뜻을 볼 수 있다 */
-export default function TappableText({ text }: { text: string }) {
-  return (
-    <span lang="en" className="tappable">
-      {splitWords(text).map((s, i) => (s.word ? <WordTap key={i} word={s.text} /> : <span key={i}>{s.text}</span>))}
-    </span>
   )
 }

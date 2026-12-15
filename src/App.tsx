@@ -23,7 +23,8 @@ import MockCard from './components/MockCard'
 import { mockResults, nextMockTest, bandFor } from './game/mock'
 import { buildPlacementTest } from './game/placement'
 import LeagueCard from './components/LeagueCard'
-import { isWordId, lookupWord, splitWords, wordQuestionById } from './content/words'
+import { isWordId, lookupWord, wordQuestionById } from './content/words'
+import { pieceKey, splitJaPieces } from './content/ja'
 import type { Lesson, Question } from './content/types'
 import { answerSpeech, pick } from './engine/grade'
 import { resumeSession, startSession, toBookmark, type AnswerRecord, type SessionState } from './engine/session'
@@ -216,7 +217,7 @@ export default function App() {
     if (cur.hearts < MAX_HEARTS) commit({ ...cur, hearts: MAX_HEARTS })
   }, [commit])
 
-  // 아이폰: 첫 터치 때 영어 읽기 기능을 깨워 둔다
+  // 아이폰: 첫 터치 때 일본어 읽기 기능을 깨워 둔다
   useEffect(() => {
     const wake = () => unlockSpeech()
     document.addEventListener('pointerdown', wake, { once: true })
@@ -227,6 +228,11 @@ export default function App() {
   const slowSpeak = save.settings.slowSpeak ?? false
   const voicePref = save.settings.voice
   useEffect(() => setSpeechPrefs({ slow: slowSpeak, voice: voicePref }), [slowSpeak, voicePref])
+  // 후리가나 끄기: <html>에 이름표를 붙이면 CSS가 한자 위 읽기 글자를 숨긴다
+  const furiganaOn = save.settings.furigana !== false
+  useEffect(() => {
+    document.documentElement.classList.toggle('furigana-off', !furiganaOn)
+  }, [furiganaOn])
 
   // 다른 앱에 갔다가 돌아왔을 때 날짜가 바뀌었으면 처리 (새벽 4시 기준)
   useEffect(() => {
@@ -374,8 +380,8 @@ export default function App() {
     for (const q of pool) {
       const t = answerSpeech(q)
       if (!t) continue
-      for (const seg of splitWords(t)) {
-        const f = seg.word ? lookupWord(wordDict, seg.text) : null
+      for (const piece of splitJaPieces(t)) {
+        const f = piece.word ? lookupWord(wordDict, pieceKey(piece.markup)) : null
         if (f && !save.words?.[f.head]) heads.add(f.head)
       }
     }
@@ -407,7 +413,7 @@ export default function App() {
     setNow(new Date())
     setScreen({ name: 'home', tab })
   }
-  const DEFAULTS = { sound: true, autoSpeak: false, slowSpeak: false }
+  const DEFAULTS = { sound: true, autoSpeak: false, slowSpeak: false, furigana: true }
   const chooseVoice = (voice: string | undefined) => {
     const cur = saveRef.current
     const settings = { ...cur.settings }
@@ -419,7 +425,7 @@ export default function App() {
     const cur = saveRef.current
     commit({ ...cur, settings: { ...cur.settings, leagueOff: cur.settings.leagueOff !== true } })
   }
-  const toggleSetting = (key: 'sound' | 'autoSpeak' | 'slowSpeak') => {
+  const toggleSetting = (key: 'sound' | 'autoSpeak' | 'slowSpeak' | 'furigana') => {
     const cur = saveRef.current
     const now = cur.settings[key] ?? DEFAULTS[key]
     commit({ ...cur, settings: { ...cur.settings, [key]: !now } })

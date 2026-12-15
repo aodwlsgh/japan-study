@@ -65,18 +65,17 @@ export default function ReviewScreen({ save, today, dueCount, cards, onStartRevi
 
       {mock}
 
-      <section className="mission-card speak-entry">
-        <p className="mission-label">따라 말하기</p>
-        <h2>배운 문장 5개 소리 내어 말하기</h2>
-        <p className="mission-sub">마이크를 누르고 말하면 달콩이가 알아들은 단어를 초록색으로 보여 줘요. 하트는 줄지 않아요.</p>
-        {speakCount > 0 ? (
+      {/* 따라 말하기: 일본어 채점이 준비되기 전까지는 고를 문장이 없어서 카드를 숨긴다 */}
+      {speakCount > 0 && (
+        <section className="mission-card speak-entry">
+          <p className="mission-label">따라 말하기</p>
+          <h2>배운 문장 5개 소리 내어 말하기</h2>
+          <p className="mission-sub">마이크를 누르고 말하면 달콩이가 알아들은 단어를 초록색으로 보여 줘요. 하트는 줄지 않아요.</p>
           <button className="big-button" onClick={onStartSpeak}>
             말하기 시작 <span aria-hidden="true">›</span>
           </button>
-        ) : (
-          <p className="small-note">레슨을 하나 풀면 그 문장으로 말하기 연습을 할 수 있어요.</p>
-        )}
-      </section>
+        </section>
+      )}
 
       {report}
 

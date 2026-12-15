@@ -1,3 +1,5 @@
+import Ja from './Ja'
+
 type Props = {
   choices: string[]
   selected: number | null
@@ -29,7 +31,7 @@ export default function ChoiceAnswer({ choices, selected, reveal, onSelect, orde
             aria-pressed={i === selected}
             onClick={() => onSelect(i)}
           >
-            {choice}
+            <Ja text={choice} />
           </button>
         )
       })}

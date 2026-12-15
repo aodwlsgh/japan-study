@@ -3,11 +3,11 @@ import type { BlankQuestion, ChoiceQuestion, ListenQuestion, OrderQuestion } fro
 import { answerSpeech, correctAnswerText, isCorrect, questionSpeech, shuffleOrder, shuffleWords } from './grade.ts'
 
 const base = { level: 1 as const, prompt: 'p', hint: 'h', explanation: 'e' }
-const choice: ChoiceQuestion = { ...base, id: 'c', type: 'choice', question: 'apple', choices: ['사과', '배'], answer: 0 }
+const choice: ChoiceQuestion = { ...base, id: 'c', type: 'choice', question: 'りんご', choices: ['사과', '배'], answer: 0 }
 const blank: BlankQuestion = {
-  ...base, id: 'b', type: 'blank', sentence: 'I ___ a student.', translation: 't', choices: ['am', 'is', 'are'], answer: 0,
+  ...base, id: 'b', type: 'blank', sentence: 'わたし/は/{学生|がくせい}/___。', translation: 't', choices: ['です', 'ます', 'か'], answer: 0,
 }
-const order: OrderQuestion = { ...base, id: 'o', type: 'order', translation: 't', words: ['I', 'am', 'hungry'], ending: '.' }
+const order: OrderQuestion = { ...base, id: 'o', type: 'order', translation: 't', words: ['わたし', 'は', '{学生|がくせい}', 'です'], ending: '。' }
 
 describe('정답 판정', () => {
   it('보기 문제: 정답 번호만 맞음', () => {
@@ -17,18 +17,18 @@ describe('정답 판정', () => {
     expect(isCorrect(blank, { kind: 'choice', index: 2 })).toBe(false)
   })
   it('순서 문제: 순서가 정확히 같아야 맞음', () => {
-    expect(isCorrect(order, { kind: 'order', words: ['I', 'am', 'hungry'] })).toBe(true)
-    expect(isCorrect(order, { kind: 'order', words: ['am', 'I', 'hungry'] })).toBe(false)
-    expect(isCorrect(order, { kind: 'order', words: ['I', 'am'] })).toBe(false)
+    expect(isCorrect(order, { kind: 'order', words: ['わたし', 'は', '{学生|がくせい}', 'です'] })).toBe(true)
+    expect(isCorrect(order, { kind: 'order', words: ['は', 'わたし', '{学生|がくせい}', 'です'] })).toBe(false)
+    expect(isCorrect(order, { kind: 'order', words: ['わたし', 'は'] })).toBe(false)
   })
   it('종류가 다른 답은 틀림', () => {
     expect(isCorrect(order, { kind: 'choice', index: 0 })).toBe(false)
     expect(isCorrect(choice, { kind: 'order', words: ['사과'] })).toBe(false)
   })
-  it('정답 글자 만들기', () => {
+  it('정답 글자 만들기 (순서 문제는 조각 사이에 보이지 않는 경계 / 를 넣음)', () => {
     expect(correctAnswerText(choice)).toBe('사과')
-    expect(correctAnswerText(blank)).toBe('I am a student.')
-    expect(correctAnswerText(order)).toBe('I am hungry.')
+    expect(correctAnswerText(blank)).toBe('わたし/は/{学生|がくせい}/です。')
+    expect(correctAnswerText(order)).toBe('わたし/は/{学生|がくせい}/です。')
   })
 })
 
@@ -50,29 +50,34 @@ describe('단어 섞기', () => {
   })
 })
 
-describe('듣고 고르기 + 읽어 줄 영어', () => {
+describe('듣고 고르기 + 읽어 줄 일본어', () => {
   const listen: ListenQuestion = {
-    ...base, id: 'l', type: 'listen', audio: 'fan', translation: '선풍기', choices: ['pan', 'fan'], answer: 1,
+    ...base, id: 'l', type: 'listen', audio: 'か', translation: '"카" 소리', choices: ['か', 'が'], answer: 0,
   }
   it('듣고 고르기 판정', () => {
-    expect(isCorrect(listen, { kind: 'choice', index: 1 })).toBe(true)
-    expect(isCorrect(listen, { kind: 'choice', index: 0 })).toBe(false)
-    expect(correctAnswerText(listen)).toBe('fan')
+    expect(isCorrect(listen, { kind: 'choice', index: 0 })).toBe(true)
+    expect(isCorrect(listen, { kind: 'choice', index: 1 })).toBe(false)
+    expect(correctAnswerText(listen)).toBe('か')
   })
-  it('답을 확인한 뒤 읽어 줄 영어', () => {
-    expect(answerSpeech(choice)).toBe('apple')
-    expect(answerSpeech({ ...choice, question: '고양이 🐱', choices: ['dog', 'cat'], answer: 1 })).toBe('cat')
-    expect(answerSpeech({ ...choice, question: 'happy', choices: ['명사', '형용사'] })).toBe('happy')
+  it('답을 확인한 뒤 읽어 줄 일본어 (한글이 섞인 글은 읽지 않음)', () => {
+    expect(answerSpeech(choice)).toBe('りんご')
+    expect(answerSpeech({ ...choice, question: '고양이 🐱', choices: ['いぬ', 'ねこ'], answer: 1 })).toBe('ねこ')
+    expect(answerSpeech({ ...choice, question: 'こんにちは (곤니치와)', choices: ['안녕하세요', '고마워요'] })).toBeNull()
     expect(answerSpeech({ ...choice, question: '다음 중 명사는?', choices: ['명사', '동사'] })).toBeNull()
-    expect(answerSpeech(blank)).toBe('I am a student.')
-    expect(answerSpeech(order)).toBe('I am hungry.')
-    expect(answerSpeech(listen)).toBe('fan')
+    expect(answerSpeech(blank)).toBe('わたし/は/{学生|がくせい}/です。')
+    expect(answerSpeech(order)).toBe('わたし/は/{学生|がくせい}/です。')
+    // 한자 읽기 문제: 정답 읽기를 후리가나로 붙여서 읽는다
+    expect(answerSpeech({ ...choice, bare: true, question: '山', choices: ['やま', 'かわ'], answer: 0 })).toBe('{山|やま}')
+    // 가나 읽기 문제: 글자 그대로
+    expect(answerSpeech({ ...choice, bare: true, question: 'あ', choices: ['아', '이'], answer: 0 })).toBe('あ')
+    expect(answerSpeech(listen)).toBe('か')
   })
   it('문제 화면 🔊: 답을 알려 주지 않는 것만', () => {
-    expect(questionSpeech(choice)).toBe('apple')
+    expect(questionSpeech(choice)).toBe('りんご')
+    expect(questionSpeech({ ...choice, question: 'あ', choices: ['아', '이'], bare: true })).toBeNull()
     expect(questionSpeech(blank)).toBeNull()
     expect(questionSpeech(order)).toBeNull()
-    expect(questionSpeech(listen)).toBe('fan')
+    expect(questionSpeech(listen)).toBe('か')
   })
 })
 

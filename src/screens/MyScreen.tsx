@@ -3,6 +3,7 @@ import Icon, { type IconName } from '../components/Icon'
 import { useEffect, useState } from 'react'
 import BackupPanel from '../components/BackupPanel'
 import Dalkong from '../components/Dalkong'
+import Ja from '../components/Ja'
 import ResetPanel from '../components/ResetPanel'
 import AccountPanel from '../components/AccountPanel'
 import ReminderPanel from '../components/ReminderPanel'
@@ -12,15 +13,15 @@ import UpdatePanel from '../components/UpdatePanel'
 import { levelInfo } from '../game/level'
 import { shellBalance } from '../game/shop'
 import { studyDays } from '../game/stats'
-import { allVoices, currentVoice, englishVoiceList, onVoicesChanged, speak, speechSupported, voiceKey } from '../sound/speech'
+import { allVoices, currentVoice, japaneseVoiceList, onVoicesChanged, speak, speechSupported, voiceKey } from '../sound/speech'
 import type { SaveData } from '../storage/save'
 
-type SettingKey = 'sound' | 'autoSpeak' | 'slowSpeak'
+type SettingKey = 'sound' | 'autoSpeak' | 'slowSpeak' | 'furigana'
 type Props = {
   save: SaveData
   installed: boolean
   onToggle: (key: SettingKey) => void
-  /** 영어 목소리 직접 고르기 (undefined = 자동) */
+  /** 일본어 목소리 직접 고르기 (undefined = 자동) */
   onChooseVoice: (voice: string | undefined) => void
   /** 친구 랭킹 참여 켜기/끄기 */
   onToggleLeague: () => void
@@ -80,7 +81,11 @@ export default function MyScreen({ save, installed, onToggle, onChooseVoice, onT
       <section className="setting-card">
         <h2>설정</h2>
         <Switch label="효과음" on={save.settings.sound} onClick={() => onToggle('sound')} />
-        <Switch label="정답 영어 자동으로 읽기" on={save.settings.autoSpeak ?? false} onClick={() => onToggle('autoSpeak')} />
+        <Switch label="후리가나" on={save.settings.furigana !== false} onClick={() => onToggle('furigana')} />
+        <p className="setting-help">
+          <Ja text="{学生|がくせい}" /> 처럼 한자 위에 작은 가나로 읽는 법을 보여 줘요. 익숙해지면 꺼 보세요.
+        </p>
+        <Switch label="정답 자동으로 읽기" on={save.settings.autoSpeak ?? false} onClick={() => onToggle('autoSpeak')} />
         <Switch label="천천히 읽기" on={save.settings.slowSpeak ?? false} onClick={() => onToggle('slowSpeak')} />
         <VoiceCheck chosen={save.settings.voice} onChoose={onChooseVoice} />
         {sync.loginId && (
@@ -123,29 +128,34 @@ function Switch({ label, on, onClick }: { label: string; on: boolean; onClick: (
   )
 }
 
-const SAMPLE = 'Hello! Nice to meet you. Let’s study English together.'
+const SAMPLE = 'こんにちは。いっしょににほんごをべんきょうしましょう。'
 
-/** 영어 목소리 시험하기 + 직접 고르기 */
+/** 일본어 목소리 시험하기 + 직접 고르기 */
 function VoiceCheck({ chosen, onChoose }: { chosen?: string; onChoose: (voice: string | undefined) => void }) {
   const [, setTick] = useState(0)
   useEffect(() => onVoicesChanged(() => setTick((t) => t + 1)), [])
   if (!speechSupported()) {
-    return <p className="small-note voice-note">이 브라우저는 영어 읽어 주기를 지원하지 않아요.</p>
+    return <p className="small-note voice-note">이 브라우저는 일본어 읽어 주기를 지원하지 않아요.</p>
   }
   const voice = currentVoice()
-  const list = englishVoiceList(allVoices())
+  const list = japaneseVoiceList(allVoices())
   return (
     <div className="voice-check">
       <button className="big-button soft" onClick={() => speak(SAMPLE)}>
-        <Icon name="speaker" /> 영어 목소리 들어 보기
+        <Icon name="speaker" /> 일본어 목소리 들어 보기
       </button>
       <p className="small-note voice-note">
-        {voice ? `지금 목소리: ${voice.name} (${voice.lang})` : '영어 목소리를 찾는 중이에요… 안 들리면 아래 안내를 봐 주세요.'}
+        {voice ? `지금 목소리: ${voice.name} (${voice.lang})` : '일본어 목소리를 찾지 못했어요. 아래 안내대로 폰에 일본어 목소리를 넣어 주세요.'}
       </p>
+      {!voice && (
+        <p className="small-note">
+          아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 일본어 → 목소리(예: Kyoko)를 내려받은 뒤 앱을 다시 열어 주세요.
+        </p>
+      )}
       <p className="small-note">소리가 안 나면 ① 폰 옆 무음 스위치 ② 볼륨 버튼을 확인해 주세요.</p>
       {list.length > 0 && (
         <details className="voice-picker">
-          <summary>목소리 직접 고르기 (이 폰에서 찾은 영어 목소리 {list.length}개)</summary>
+          <summary>목소리 직접 고르기 (이 폰에서 찾은 일본어 목소리 {list.length}개)</summary>
           <p className="small-note">누르면 그 목소리로 들려주고, 앞으로 그 목소리로 읽어요.</p>
           <ul>
             <li>

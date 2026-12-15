@@ -4,14 +4,16 @@ import type { CardExample, ConceptCard, Lesson, PartTag } from '../content/types
 import { speak, speechSupported } from '../sound/speech'
 import CoachBubble from './CoachBubble'
 import SpeakButton from './SpeakButton'
+import Ja from './Ja'
 import { WordTap } from './WordTap'
+import { pieceKey, splitJaPieces } from '../content/ja'
 
 /** 품사 색깔 이름표 */
 const PART_LABEL: Record<PartTag, { icon: string; name: string }> = {
   noun: { icon: '🏷️', name: '명사' },
   verb: { icon: '🏃', name: '동사' },
   adj: { icon: '🎨', name: '형용사' },
-  be: { icon: '🌉', name: 'be동사' },
+  particle: { icon: '🔗', name: '조사' },
 }
 
 type Props = {
@@ -83,23 +85,23 @@ function CardView({ card }: { card: ConceptCard }) {
       <p className="concept-picture" aria-hidden="true">
         {card.picture}
       </p>
-      <h2 className="concept-title">{card.title}</h2>
+      <h2 className="concept-title"><Ja text={card.title} /></h2>
       <div className="concept-body">
         {card.body.map((line, i) => (
-          <p key={i}>{line}</p>
+          <p key={i}><Ja text={line} /></p>
         ))}
       </div>
 
       {card.chips && (
         <ul className="concept-chips">
           {card.chips.map((c) => (
-            <li key={c.en} className={c.tag ? `pos-box pos-${c.tag}` : 'pos-box'}>
-              <button type="button" className="chip-button" onClick={() => speak(c.en)} aria-label={`${c.en} 듣기 (${c.ko})`}>
-                <span className="chip-en" lang="en">
-                  {c.en}
+            <li key={c.ja} className={c.tag ? `pos-box pos-${c.tag}` : 'pos-box'}>
+              <button type="button" className="chip-button" onClick={() => speak(c.ja)} aria-label={`${c.ja} 듣기 (${c.ko})`}>
+                <span className="chip-en">
+                  <Ja text={c.ja} />
                   {speechSupported() && <span className="chip-speak" aria-hidden="true"><Icon name="speaker" size={0.85} /></span>}
                 </span>
-                <span className="chip-ko">{c.ko}</span>
+                <span className="chip-ko"><Ja text={c.ko} /></span>
               </button>
             </li>
           ))}
@@ -110,16 +112,16 @@ function CardView({ card }: { card: ConceptCard }) {
         <table className={`concept-table${card.table.rows.some(([, b]) => b.length > 8) ? ' is-long' : ''}`}>
           <thead>
             <tr>
-              <th>{card.table.head[0]}</th>
-              <th>{card.table.head[1]}</th>
+              <th><Ja text={card.table.head[0]} /></th>
+              <th><Ja text={card.table.head[1]} /></th>
             </tr>
           </thead>
           <tbody>
             {card.table.rows.map(([a, b]) => (
               <tr key={a}>
-                <td>{a}</td>
-                <td lang="en">
-                  <strong>{b}</strong>
+                <td><Ja text={a} /></td>
+                <td>
+                  <strong><Ja text={b} /></strong>
                 </td>
               </tr>
             ))}
@@ -130,19 +132,19 @@ function CardView({ card }: { card: ConceptCard }) {
       {card.examples && (
         <ul className="concept-examples">
           {card.examples.map((ex) => (
-            <li key={ex.en} className={`concept-example ${ex.wrong ? 'is-wrong' : ''}`}>
+            <li key={ex.ja} className={`concept-example ${ex.wrong ? 'is-wrong' : ''}`}>
               {(hasWrong || ex.wrong) && (
                 <span className="example-mark" aria-label={ex.wrong ? '틀린 문장' : '맞는 문장'}>
                   <Icon name={ex.wrong ? 'x' : 'check'} />
                 </span>
               )}
               <div className="example-text">
-                <p className="example-en" lang="en">
+                <p className="example-en" lang="ja">
                   <MarkedSentence example={ex} />
                 </p>
                 <p className="example-ko">{ex.ko}</p>
               </div>
-              {!ex.wrong && <SpeakButton text={ex.en} />}
+              {!ex.wrong && <SpeakButton text={ex.ja} />}
             </li>
           ))}
         </ul>
@@ -150,7 +152,7 @@ function CardView({ card }: { card: ConceptCard }) {
 
       {used.size > 0 && (
         <p className="pos-legend">
-          {(['noun', 'verb', 'adj', 'be'] as const)
+          {(['noun', 'verb', 'adj', 'particle'] as const)
             .filter((t) => used.has(t))
             .map((t) => (
               <span key={t} className={`pos-pill pos-${t}`}>
@@ -160,30 +162,33 @@ function CardView({ card }: { card: ConceptCard }) {
         </p>
       )}
 
-      {card.tip && <p className="concept-tip">{card.tip}</p>}
+      {card.tip && <p className="concept-tip"><Ja text={card.tip} /></p>}
     </article>
   )
 }
 
-/** 예문 속 단어에 품사 색깔 입히기 */
+/** 예문 속 조각에 품사 색깔 입히기 (조각은 / 로 나뉘어 있다) */
 function MarkedSentence({ example }: { example: CardExample }) {
   const marks = new Map((example.marks ?? []).map((m) => [m.word, m.tag]))
-  const parts = example.en.split(/([A-Za-z]+(?:'[A-Za-z]+)?)/)
   return (
     <>
-      {parts.map((part, i) => {
-        const tag = marks.get(part)
-        const isWord = i % 2 === 1
+      {splitJaPieces(example.ja).map((piece, i) => {
+        const key = pieceKey(piece.markup)
+        const tag = piece.word ? marks.get(key) : undefined
         // 틀린 문장 예시(❌)는 누를 수 없게 (틀린 모양을 외우지 않게)
-        if (isWord && !example.wrong) {
-          return <WordTap key={i} word={part} className={tag ? `pos-word pos-${tag}` : ''} />
+        if (piece.word && !example.wrong) {
+          return (
+            <WordTap key={i} word={key} className={tag ? `pos-word pos-${tag}` : ''}>
+              <Ja text={piece.markup} />
+            </WordTap>
+          )
         }
         return tag ? (
           <span key={i} className={`pos-word pos-${tag}`} title={PART_LABEL[tag].name}>
-            {part}
+            <Ja text={piece.markup} />
           </span>
         ) : (
-          part
+          <Ja key={i} text={piece.markup} />
         )
       })}
     </>

@@ -36,12 +36,13 @@ describe('따라 말하기 채점', () => {
 
 describe('따라 말할 문장 고르기', () => {
   const q = (id: string, question: string, choices: string[], answer = 0): Question => ({ id, type: 'choice', question, choices, answer, level: 1 }) as Question
-  it('영어 2~9 단어 문장만, 겹치지 않게', () => {
+  it('채점 규칙(영어 단어 2~9개)은 그대로 남아 있다', () => {
     expect(isSpeakable('사과')).toBe(false)
     expect(isSpeakable('cat')).toBe(false)
     expect(isSpeakable('I like cats.')).toBe(true)
-    const qs = [q('a', 'I like cats.', ['x', 'y']), q('b', 'I like cats.', ['x', 'y']), q('c', '고양이는?', ['cat', 'dog']), q('d', 'She is happy.', ['x', 'y'])]
-    const picked = pickSpeakSentences(qs, 5, () => 0.3)
-    expect(picked.sort()).toEqual(['I like cats.', 'She is happy.'])
+  })
+  it('일본어 따라 말하기는 아직 준비 중: 일본어 문장은 고르지 않는다 (리뷰 탭 카드도 숨김)', () => {
+    const qs = [q('a', 'りんご', ['사과', '배']), q('b', '고양이는?', ['いぬ', 'ねこ'], 1)]
+    expect(pickSpeakSentences(qs, 5, () => 0.3)).toEqual([])
   })
 })

@@ -4,15 +4,11 @@ import { validateCoach, validateCurriculum, validateLessons } from './validate.t
 import type { Lesson } from './types.ts'
 
 const root = process.cwd()
-const dictionary = loadDictionary(root)
-// 검사기 자체를 시험할 때 쓰는 작은 영어 단어 목록 (영어 사전 패키지는 뺐다. 일본어 검사 규칙은 Phase 2에서)
-const testWords = new Set(['i', 'am', 'is', 'a', 'student', 'hungry', 'like', 'cats', 'dogs', 'fan', 'pan', 'where', 'the',
-  'bank', 'big', 'it', 'on', 'main', 'street', 'yes', 'at', 'three', 'five', 'meeting'])
 
 describe('콘텐츠 자동 검사 (content/ 폴더 전체)', () => {
   it('레슨 JSON에 문제가 없음', () => {
     const { lessons } = loadContentFromDisk(root)
-    expect(validateLessons(lessons, dictionary)).toEqual([])
+    expect(validateLessons(lessons)).toEqual([])
   })
   it('학습 지도에 문제가 없음', () => {
     const { lessons, curriculum } = loadContentFromDisk(root)
@@ -30,75 +26,88 @@ describe('콘텐츠 자동 검사 (content/ 폴더 전체)', () => {
   })
 })
 
-describe('검사기가 실수를 진짜로 잡아내는지', () => {
+describe('검사기가 실수를 진짜로 잡아내는지 (일본어)', () => {
   const ok = { id: 'x', type: 'blank', level: 1, prompt: 'p', hint: 'h', explanation: 'e',
-    sentence: 'I ___ a student.', translation: '나는 학생이에요.', choices: ['am', 'is'], answer: 0 }
+    sentence: 'わたし/は/{学生|がくせい}/___。', translation: '나는 학생이에요.', choices: ['です', 'か'], answer: 0 }
   const run = (q: object) =>
-    validateLessons([{ id: 'l', title: 't', intro: 'i', questions: [q] } as Lesson], testWords).map((p) => p.message)
+    validateLessons([{ id: 'l', title: 't', intro: 'i', questions: [q] } as Lesson]).map((p) => p.message)
 
   it('정상 문제는 통과', () => expect(run(ok)).toEqual([]))
-  it('보기 중복', () => expect(run({ ...ok, choices: ['am', 'Am'] }).join()).toContain('두 번 나옴'))
+  it('보기 중복 (후리가나 표기만 다르고 글자는 같음)', () =>
+    expect(run({ ...ok, choices: ['{学生|がくせい}', '学生'], sentence: 'わたし/は/___/です。' }).join()).toContain('같음'))
   it('정답 없음', () => expect(run({ ...ok, answer: 5 }).join()).toContain('정답 없음'))
-  it('빈칸 개수 오류', () => expect(run({ ...ok, sentence: 'I ___ a ___.' }).join()).toContain('빈칸(___)이 2개'))
-  it('오타', () => expect(run({ ...ok, sentence: 'I ___ a studnet.' }).join()).toContain('studnet'))
-  it('보기 오타', () => expect(run({ ...ok, choices: ['am', 'iss'] }).join()).toContain('iss'))
-  it('문장 부호 빠짐', () => expect(run({ ...ok, sentence: 'I ___ a student' }).join()).toContain('문장 끝'))
+  it('빈칸 개수 오류', () => expect(run({ ...ok, sentence: 'わたし/は/___/___。' }).join()).toContain('빈칸(___)이 2개'))
+  it('문장 끝 부호 빠짐', () => expect(run({ ...ok, sentence: 'わたし/は/{学生|がくせい}/___' }).join()).toContain('문장 끝'))
+  it('영어 문장 부호', () => expect(run({ ...ok, sentence: 'わたし/は/{学生|がくせい}/___.' }).join()).toContain('영어 문장 부호'))
+  it('단어 경계 / 가 없는 긴 문장', () => expect(run({ ...ok, sentence: 'わたしは{学生|がくせい}___。' }).join()).toContain('단어 경계'))
+  it('후리가나 없는 한자', () => expect(run({ ...ok, sentence: 'わたし/は/学生/___。' }).join()).toContain('후리가나 없는 한자'))
+  it('후리가나 읽기에 한글', () => expect(run({ ...ok, sentence: 'わたし/は/{学生|학생}/___。' }).join()).toContain('가나로만'))
+  it('후리가나 괄호 짝', () => expect(run({ ...ok, sentence: 'わたし/は/{学生|がくせい/___。' }).join()).toContain('짝'))
+  it('가나에 후리가나', () => expect(run({ ...ok, sentence: 'わたし/は/{がくせい|がくせい}/___。' }).join()).toContain('한자가 없음'))
+  it('일본어 자리에 한글', () => expect(run({ ...ok, sentence: 'わたし/는/{学生|がくせい}/___。' }).join()).toContain('한글'))
+  it('작은 ゃ 앞에 い단 글자가 없음 (오타)', () => expect(run({ ...ok, choices: ['です', 'かゃ'] }).join()).toContain('작은'))
+  it('작은 っ 뒤에 소리가 없음 (오타)', () => expect(run({ ...ok, choices: ['です', 'かっ'] }).join()).toContain('작은'))
+  it('히라가나 뒤 ー (오타)', () => expect(run({ ...ok, choices: ['です', 'おかーさん'] }).join()).toContain('긴소리'))
+  it('반각 가타카나', () => expect(run({ ...ok, choices: ['です', 'ｶﾀｶﾅ'] }).join()).toContain('반각'))
+  it('정중체·보통체 둘 다 맞는 보기', () =>
+    expect(run({ ...ok, sentence: 'わたし/は/___。', choices: ['{学生|がくせい}です', '{学生|がくせい}だ'] }).join()).toContain('정중체·보통체'))
+  it('ます / る 짝도 잡음', () =>
+    expect(run({ ...ok, sentence: 'わたし/は/___。', choices: ['{食|た}べます', '{食|た}べる'] }).join()).toContain('정중체·보통체'))
   it('id 중복', () => {
-    const problems = validateLessons(
-      [{ id: 'l', title: 't', intro: 'i', questions: [ok, ok] } as unknown as Lesson],
-      testWords,
-    )
+    const problems = validateLessons([{ id: 'l', title: 't', intro: 'i', questions: [ok, ok] } as unknown as Lesson])
     expect(problems.map((p) => p.message).join()).toContain('겹침')
   })
-  it('순서 문제에 문장 부호가 단어에 붙음', () => {
+
+  describe('순서 맞추기', () => {
     const order = { id: 'o', type: 'order', level: 1, prompt: 'p', hint: 'h', explanation: 'e',
-      translation: 't', words: ['I', 'am', 'hungry.'], ending: '.' }
-    expect(run(order).join()).toContain('문장 부호')
+      translation: '나는 학생이에요.', words: ['わたし', 'は', '{学生|がくせい}', 'です'], ending: '。' }
+    it('정상 문제는 통과', () => expect(run(order)).toEqual([]))
+    it('조각에 문장 부호가 붙음', () => expect(run({ ...order, words: ['わたし', 'は', 'です。'] }).join()).toContain('문장 부호'))
+    it('끝 부호는 일본어로', () => expect(run({ ...order, ending: '.' }).join()).toContain('ending'))
+  })
+
+  describe('읽기 문제 (bare)', () => {
+    const reading = { id: 'r', type: 'choice', level: 1, bare: true, prompt: 'p', hint: 'h', explanation: 'e',
+      question: '学生', choices: ['がくせい', 'せんせい'], answer: 0 }
+    it('한자 읽기 문제는 맨 한자 허용', () => expect(run(reading)).toEqual([]))
+    it('읽기 문제에 후리가나를 달면 답이 보임', () =>
+      expect(run({ ...reading, question: '{学生|がくせい}' }).join()).toContain('bare'))
+    it('보통 문제에서는 맨 한자 금지', () => expect(run({ ...reading, bare: undefined }).join()).toContain('후리가나 없는 한자'))
   })
 
   describe('설명 카드', () => {
     const card = {
-      title: '명사', picture: '🏷️', body: ['이름이에요'],
-      examples: [{ en: 'I like cats.', ko: '나는 고양이를 좋아해요.', marks: [{ word: 'cats', tag: 'noun' }] }],
+      title: '조사 は', picture: '🔗', body: ['주제를 알려 줘요'], chips: [{ ja: 'は', ko: '와 (~은/는)', tag: 'particle' }],
+      examples: [{ ja: 'わたし/は/{学生|がくせい}/です。', ko: '나는 학생이에요.', marks: [{ word: 'は', tag: 'particle' }] }],
     }
     const runCard = (c: object) =>
-      validateLessons([{ id: 'l', title: 't', intro: 'i', cards: [c], questions: [ok] } as unknown as Lesson], testWords)
+      validateLessons([{ id: 'l', title: 't', intro: 'i', cards: [c], questions: [ok] } as unknown as Lesson])
         .map((p) => p.message)
     it('정상 카드는 통과', () => expect(runCard(card)).toEqual([]))
-    it('색칠할 단어가 예문에 없음', () =>
-      expect(runCard({ ...card, examples: [{ ...card.examples[0], marks: [{ word: 'dogs', tag: 'noun' }] }] }).join()).toContain('"dogs"'))
-    it('예문 오타', () =>
-      expect(runCard({ ...card, examples: [{ en: 'I lkie cats.', ko: 'k' }] }).join()).toContain('lkie'))
+    it('색칠할 조각이 예문에 없음', () =>
+      expect(runCard({ ...card, examples: [{ ...card.examples[0], marks: [{ word: 'が', tag: 'particle' }] }] }).join()).toContain('"が"'))
     it('설명 없음', () => expect(runCard({ ...card, body: [] }).join()).toContain('body'))
+    it('설명 속 한자에도 후리가나', () => expect(runCard({ ...card, body: ['学生는 학생'] }).join()).toContain('후리가나 없는 한자'))
     it('표 칸 수 오류', () =>
-      expect(runCard({ ...card, table: { head: ['a', 'b'], rows: [['I']] } }).join()).toContain('칸이 2개'))
+      expect(runCard({ ...card, table: { head: ['a', 'b'], rows: [['あ']] } }).join()).toContain('칸이 2개'))
   })
 
   describe('듣고 고르기', () => {
     const listen = { id: 'li', type: 'listen', level: 1, prompt: 'p', hint: 'h', explanation: 'e',
-      audio: 'fan', translation: '선풍기', choices: ['pan', 'fan'], answer: 1 }
+      audio: 'か', translation: '"카" 소리', choices: ['が', 'か'], answer: 1 }
     it('정상 문제는 통과', () => expect(run(listen)).toEqual([]))
     it('들려주는 말과 정답 보기가 다름', () => expect(run({ ...listen, answer: 0 }).join()).toContain('audio'))
-    it('뜻 보기(한국어)는 audio 비교 안 함', () => expect(run({ ...listen, choices: ['냄비', '선풍기'] })).toEqual([]))
-    it('audio 오타', () => expect(run({ ...listen, audio: 'fna', choices: ['냄비', '선풍기'] }).join()).toContain('fna'))
+    it('소리가 같은 보기 두 개 (후리가나 읽기로 비교)', () =>
+      expect(run({ ...listen, audio: 'がくせい', choices: ['がくせい', '{学生|がくせい}'], answer: 0 }).join()).toContain('두 개'))
+    it('뜻 보기(한국어)는 audio 비교 안 함', () => expect(run({ ...listen, choices: ['고양이', '개'], answer: 0 })).toEqual([]))
   })
+
   describe('질문-응답 듣기 (respond)', () => {
-    const respond = { id: 're', type: 'listen', respond: true, level: 3, prompt: 'p', hint: 'h', explanation: 'e',
-      audio: 'Where is the bank?', translation: '은행은 어디에 있나요?', choices: ['It is on Main Street.', 'Yes, I am.'], answer: 0 }
+    const respond = { id: 're', type: 'listen', respond: true, level: 2, prompt: 'p', hint: 'h', explanation: 'e',
+      audio: 'お/{元気|げんき}/です/か。', translation: '잘 지내요?', choices: ['はい、{元気|げんき}です。', 'いいえ、{学生|がくせい}です。'], answer: 0 }
     it('정상 문제는 통과 (들려주는 말과 정답이 달라도 됨)', () => expect(run(respond)).toEqual([]))
-    it('질문이 ? 로 끝나지 않음', () => expect(run({ ...respond, audio: 'The bank is big.' }).join()).toContain('? 로 끝나지'))
-    it('대답 끝 부호 빠짐', () => expect(run({ ...respond, choices: ['It is on Main Street', 'Yes, I am.'] }).join()).toContain('끝에'))
-    it('한국어 보기는 안 됨', () => expect(run({ ...respond, choices: ['은행', '공원'] }).join()).toContain('영어 대답'))
-  })
-  describe('독해 지문 (passage)', () => {
-    const reading = { id: 'rd', type: 'choice', level: 3, prompt: 'p', hint: 'h', explanation: 'e',
-      question: '회의는 언제인가요?', choices: ['At three.', 'At five.'], answer: 0,
-      passage: { title: '이메일', picture: '📧', lines: [{ en: 'The meeting is at three.', ko: '회의는 3시예요.' }] } }
-    it('정상 문제는 통과', () => expect(run(reading)).toEqual([]))
-    it('지문 오타', () =>
-      expect(run({ ...reading, passage: { ...reading.passage, lines: [{ en: 'The meetng is at three.', ko: '회의' }] } }).join()).toContain('meetng'))
-    it('지문 문장 부호 빠짐', () =>
-      expect(run({ ...reading, passage: { ...reading.passage, lines: [{ en: 'The meeting is at three', ko: '회의' }] } }).join()).toContain('문장 끝'))
+    it('질문으로 끝나지 않음', () => expect(run({ ...respond, audio: 'お/{元気|げんき}/です。' }).join()).toContain('질문'))
+    it('한국어 보기는 안 됨', () => expect(run({ ...respond, choices: ['네', '아니요'] }).join()).toContain('일본어 대답'))
   })
 })
 
@@ -119,7 +128,7 @@ describe('미니 모의고사', () => {
     const { mock } = loadContentFromDisk(root)
     // 일본어 모의고사는 아직 없다 (모의고사 단계에서 JLPT 모양으로 새로 만든다)
     expect(checkMockTests(mock.tests)).toEqual([])
-    expect(validateLessons(mockAsLessons(mock.tests), dictionary)).toEqual([])
+    expect(validateLessons(mockAsLessons(mock.tests))).toEqual([])
   })
 })
 

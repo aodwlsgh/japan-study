@@ -11,6 +11,88 @@
             "hello",
             "sample"
           ]
+        },
+        {
+          "id": "s1-u1",
+          "title": "あ행~さ행",
+          "lessons": [
+            "h-a",
+            "h-ka",
+            "h-sa",
+            "h-r1"
+          ]
+        },
+        {
+          "id": "s1-u2",
+          "title": "た행~は행",
+          "lessons": [
+            "h-ta",
+            "h-na",
+            "h-ha",
+            "h-r2"
+          ]
+        },
+        {
+          "id": "s1-u3",
+          "title": "ま행~ん",
+          "lessons": [
+            "h-ma",
+            "h-ya",
+            "h-ra",
+            "h-wa",
+            "h-r3"
+          ]
+        },
+        {
+          "id": "s1-u4",
+          "title": "점과 동그라미",
+          "lessons": [
+            "h-g",
+            "h-d",
+            "h-r4"
+          ]
+        },
+        {
+          "id": "s1-u5",
+          "title": "작은 글자와 긴 소리",
+          "lessons": [
+            "h-y",
+            "h-tt",
+            "h-long"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stage2",
+      "title": "2단계 가타카나",
+      "units": [
+        {
+          "id": "s2-u1",
+          "title": "ア행~タ행",
+          "lessons": [
+            "k-ak",
+            "k-sata",
+            "k-r1"
+          ]
+        },
+        {
+          "id": "s2-u2",
+          "title": "ナ행~ン",
+          "lessons": [
+            "k-naha",
+            "k-maya",
+            "k-rawa",
+            "k-r2"
+          ]
+        },
+        {
+          "id": "s2-u3",
+          "title": "외래어 읽기",
+          "lessons": [
+            "k-dak",
+            "k-long"
+          ]
         }
       ]
     }

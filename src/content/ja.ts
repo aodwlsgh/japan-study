@@ -172,3 +172,21 @@ export function politePlainClash(a: string, b: string): boolean {
 export function choiceKey(text: string): string {
   return plainJa(text).replace(/[\s。、！？!?.,]/g, '').toLowerCase()
 }
+
+/**
+ * 가나 보기의 "소리" 열쇠: 가타카나 → 히라가나, 소리가 같은 글자(を=お, ぢ=じ, づ=ず)는 하나로.
+ * 두 보기의 열쇠가 같으면 소리로는 구별할 수 없다 (듣기 문제·소리 고르기에서 정답이 둘).
+ */
+export function kanaSoundKey(text: string): string | null {
+  const plain = choiceKey(text)
+  if (!/^[\u3041-\u3096\u30A1-\u30FA\u30FC]+$/.test(plain)) return null
+  return [...plain]
+    .map((c) => {
+      const code = c.charCodeAt(0)
+      return code >= 0x30a1 && code <= 0x30f6 ? String.fromCharCode(code - 0x60) : c
+    })
+    .join('')
+    .replace(/を/g, 'お')
+    .replace(/ぢ/g, 'じ')
+    .replace(/づ/g, 'ず')
+}

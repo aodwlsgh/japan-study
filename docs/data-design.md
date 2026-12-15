@@ -18,6 +18,7 @@
 - 읽기 문제(가나 소리 고르기, 한자 읽기 고르기)는 `"bare": true` → 문제 글자에 후리가나와 🔊 를 달지 않는다.
 - 순서 문제: `words` 는 조각 목록(문장 부호 없이), `ending` 은 。？！ 중 하나.
 - 듣기 문제: `audio` 를 읽어 준다. 보기가 일본어면 audio 와 정답 보기의 소리가 같아야 한다.
+- 히라가나·가타카나 레슨(`h-*.json`, `k-*.json`)은 `scripts/make-kana-lessons.ts` 가 만든다. 직접 고치지 말고 이 파일을 고친 뒤 `node scripts/make-kana-lessons.ts` 로 다시 만든다.
 
 ## 1. 학습 콘텐츠 = "문제집" (content/ 폴더, JSON 파일)
 

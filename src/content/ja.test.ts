@@ -57,3 +57,15 @@ describe('한국어 속 / 는 지우지 않음', () => {
     expect(readingJa('{水|みず}/を/ください。')).toBe('みずをください。')
   })
 })
+
+describe('소리가 같은 가나 보기', () => {
+  it('を=お, ぢ=じ, づ=ず, 가타카나=히라가나는 같은 소리로 본다', async () => {
+    const { kanaSoundKey } = await import('./ja.ts')
+    expect(kanaSoundKey('を')).toBe(kanaSoundKey('お'))
+    expect(kanaSoundKey('ぢ')).toBe(kanaSoundKey('じ'))
+    expect(kanaSoundKey('ア')).toBe(kanaSoundKey('あ'))
+    expect(kanaSoundKey('きゃ')).not.toBe(kanaSoundKey('きや'))
+    expect(kanaSoundKey('사')).toBeNull()
+    expect(kanaSoundKey('{山|やま}')).toBeNull()
+  })
+})

@@ -8,7 +8,7 @@
 //  - 정답은 딱 하나: 표기를 지우면 같은 보기, 말끝만 정중체·보통체로 다른 보기(です/だ, ます/る) 금지
 // 검사기가 못 잡는 것: "자연스러운 일본어인지", 순서 문제에서 다른 순서도 맞는지 → 사람이 읽어 봐야 한다.
 import { answerSpeech } from '../engine/grade.ts'
-import { checkFurigana, checkJaChars, choiceKey, HANGUL, hasJapanese, pieceKey, plainJa, politePlainClash, splitJaPieces } from './ja.ts'
+import { checkFurigana, checkJaChars, choiceKey, kanaSoundKey, HANGUL, hasJapanese, pieceKey, plainJa, politePlainClash, splitJaPieces } from './ja.ts'
 import { checkDict, missingWords, type WordDict } from './words.ts'
 import type { CoachLines, ConceptCard, Curriculum, Lesson, Question, Story } from './types.ts'
 
@@ -73,6 +73,13 @@ function checkChoices(where: string, choices: unknown, answer: unknown, problems
     seen.set(key, c)
   })
   const ja = choices.filter(isJa)
+  const sounds = new Map<string, string>()
+  for (const c of ja) {
+    const key = kanaSoundKey(c)
+    if (key === null) continue
+    if (sounds.has(key) && sounds.get(key) !== c) problems.push({ where, message: `보기: "${c}"와 "${sounds.get(key)}"는 소리가 같음 (듣고는 구별할 수 없어요)` })
+    sounds.set(key, c)
+  }
   for (let i = 0; i < ja.length; i++) {
     for (let j = i + 1; j < ja.length; j++) {
       if (politePlainClash(ja[i], ja[j])) {

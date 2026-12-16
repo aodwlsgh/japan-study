@@ -4687,6 +4687,32 @@ select {
   background: var(--bg);
   text-align: center;
 }
+/* 일본어 단어: 낱말 중간에서 꺾지 않고, 길면 글씨를 줄이고 듣기 버튼은 다음 줄로 */
+.course-word :lang(ja),
+.course-word:lang(ja) {
+  word-break: keep-all;
+}
+.course-word-row.is-mid .course-word {
+  font-size: 2.2rem;
+}
+.course-word-row.is-long,
+.course-word-row.is-xlong,
+.course-word-row.is-xxlong {
+  flex-wrap: wrap;
+}
+.course-word-row.is-long .course-word,
+.course-word-row.is-xlong .course-word,
+.course-word-row.is-xxlong .course-word {
+  flex-basis: 100%;
+  font-size: 1.9rem;
+}
+.course-word-row.is-xlong .course-word {
+  font-size: 1.45rem;
+}
+.course-word-row.is-xxlong .course-word {
+  font-size: 1.15rem;
+}
+
 .course-example-en {
   margin: 0;
   font-size: 1.25rem;

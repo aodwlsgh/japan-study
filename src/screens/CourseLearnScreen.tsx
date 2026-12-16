@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import CoachBubble from '../components/CoachBubble'
 import Icon from '../components/Icon'
-import type { CourseWord } from '../content/course'
-import { displayWord, POS_LABEL } from '../content/words'
+import Ja from '../components/Ja'
+import { wordDict } from '../content'
+import { isCourseWordPiece, type CourseWord } from '../content/course'
+import { plainJa, splitJaPieces } from '../content/ja'
+import { POS_LABEL, wordMarkup } from '../content/words'
 import { speak, speechSupported } from '../sound/speech'
 
 type Props = {
@@ -16,14 +19,30 @@ type Props = {
   onDone: (words: string[]) => void
 }
 
-/** 예문 속 그 단어를 굵게 */
+/** 예문 속 그 단어(바뀐 모양 포함)를 굵게 */
 function Highlight({ text, word }: { text: string; word: string }) {
-  const parts = text.split(new RegExp(`(\\b${word}\\b)`, 'i'))
   return (
     <>
-      {parts.map((p, i) => (i % 2 === 1 ? <b key={i}>{p}</b> : p))}
+      {splitJaPieces(text).map((p, i) =>
+        // 조각 하나는 한 덩어리로 (낱말 중간에서 줄이 꺾이지 않게)
+        <span key={i} className="ja-word">
+          {p.word && isCourseWordPiece(wordDict, word, p.markup) ? (
+            <b>
+              <Ja text={p.markup} />
+            </b>
+          ) : (
+            <Ja text={p.markup} />
+          )}
+        </span>,
+      )}
     </>
   )
+}
+
+/** 긴 단어(おはようございます 등)는 작은 글씨로, 듣기 버튼은 아래 줄로: 단어가 중간에서 꺾이지 않게 */
+function wordSize(word: string): string {
+  const n = plainJa(word).length
+  return n >= 9 ? 'is-xxlong' : n >= 7 ? 'is-xlong' : n >= 5 ? 'is-long' : n === 4 ? 'is-mid' : ''
 }
 
 /** 단어 코스: 새 단어 카드 넘겨 보기 */
@@ -33,7 +52,7 @@ export default function CourseLearnScreen({ words, autoSpeak, onSeen, onClose, o
   const last = index === words.length - 1
 
   useEffect(() => {
-    if (autoSpeak && w) speak(displayWord(w.w))
+    if (autoSpeak && w) speak(wordMarkup(wordDict, w.w))
   }, [autoSpeak, w])
 
   if (!w) return null
@@ -64,12 +83,12 @@ export default function CourseLearnScreen({ words, autoSpeak, onSeen, onClose, o
 
       <section className="course-word-card" key={w.w}>
         <p className="course-pos">{POS_LABEL[w.pos]}</p>
-        <div className="course-word-row">
-          <h1 className="course-word" lang="en">
-            {displayWord(w.w)}
+        <div className={`course-word-row ${wordSize(w.w)}`}>
+          <h1 className="course-word" lang="ja">
+            <Ja text={wordMarkup(wordDict, w.w)} />
           </h1>
           {speechSupported() && (
-            <button type="button" className="speak-button" onClick={() => speak(displayWord(w.w))} aria-label={`듣기: ${w.w}`}>
+            <button type="button" className="speak-button" onClick={() => speak(wordMarkup(wordDict, w.w))} aria-label={`듣기: ${w.w}`}>
               <Icon name="speaker" />
             </button>
           )}
@@ -77,7 +96,7 @@ export default function CourseLearnScreen({ words, autoSpeak, onSeen, onClose, o
         <p className="course-meaning">{w.ko}</p>
 
         <div className="course-example">
-          <p className="course-example-en" lang="en">
+          <p className="course-example-en" lang="ja">
             <Highlight text={w.ex} word={w.w} />
           </p>
           <p className="course-example-ko">{w.exKo}</p>

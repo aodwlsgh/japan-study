@@ -1,7 +1,7 @@
 {
   "name": "japan-study",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "check:content": "node scripts/check-content.ts"
+    "check:content": "node scripts/check-content.ts",
+    "make:course": "node scripts/make-word-course.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

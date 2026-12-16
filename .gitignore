@@ -10,3 +10,4 @@ dist-ssr/
 tools/sky3d/node_modules
 tools/sky3d/out
 tools/sky3d/package*.json
+supabase/.temp/

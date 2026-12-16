@@ -1,0 +1,32 @@
+# Supabase 무료 창고는 7일 동안 아무도 안 쓰면 잠든다.
+# 매일 한 번 창고에 "안녕" 하고 말을 걸어서 깨워 둔다.
+# 창고가 대답하지 않으면 이 작업이 실패로 끝나고, GitHub이 창고 주인에게 메일을 보낸다.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '43 2 * * *' # 매일 한국 시각 11시 43분
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SB_URL: https://tycoagvrwfityneuispl.supabase.co
+      # 앱 안에도 들어 있는 공개 열쇠 (비밀 아님)
+      SB_KEY: sb_publishable_6Vhj2D40LwyJ1_hx7Zuqbw_MaiI3yRe
+    steps:
+      - name: 로그인 창구 확인
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$SB_URL/auth/v1/health" -H "apikey: $SB_KEY")
+          echo "auth health: $code"
+          test "$code" = "200"
+      - name: 기록 창구 두드리기
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$SB_URL/rest/v1/saves?select=rev&limit=1" -H "apikey: $SB_KEY")
+          echo "rest: $code (로그인 없이 부르면 401이 정상)"
+          test "$code" = "401" -o "$code" = "200"

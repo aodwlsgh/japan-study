@@ -5,7 +5,7 @@ import type { KeyValueStore } from '../storage/save.ts'
 import { SyncError, type Session, type SyncClient } from './client.ts'
 
 /** 알림 보내는 쪽 공개 열쇠 (비밀 열쇠는 창고 비밀 칸에만 있다) */
-export const VAPID_PUBLIC = 'BJPvray7EAeRHPaWHreGMSLNgdi1vXqu0YB-RM5hBUeCbBKRb8BrPPeUJq3K2T-hbqpdQoWqNU5nxXU5SzhEB3o'
+export const VAPID_PUBLIC = 'BIESTcc94cG-7kuRSs2bB7APAe-eSageLQZSJEkChdpllN9BNJL6ndrI9C4MFNRipGyj0QcaAxblgbYiZUZeZKo'
 export const REMINDER_KEY = 'japan-study:reminder'
 export const REMINDER_HOURS = Array.from({ length: 17 }, (_, i) => i + 7) // 7시 ~ 23시
 export const DEFAULT_HOUR = 21

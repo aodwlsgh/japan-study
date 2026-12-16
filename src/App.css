@@ -937,6 +937,18 @@
   background: var(--track);
 }
 
+/* 동그라미가 많으면(11개 이상) 작게: 작은 폰(SE)에서 화면 밖으로 나가 페이지가 옆으로 넓어지지 않게 */
+.step {
+  min-width: 0;
+}
+.steps.is-many .step-dot {
+  width: 16px;
+  height: 16px;
+}
+.steps.is-many .step::before {
+  top: 6px;
+}
+
 .step:first-child::before {
   display: none;
 }
@@ -1090,9 +1102,13 @@
 }
 
 .road-name {
-  font-size: 0.78rem;
+  /* 단계가 6개라 칸이 좁다: 조금 작게, 그래도 넘치면 글자 사이에서 줄바꿈 (옆 칸과 붙지 않게) */
+  max-width: 100%;
+  font-size: clamp(0.64rem, 3.1vw, 0.75rem);
+  letter-spacing: -0.05em;
   line-height: 1.25;
   word-break: keep-all;
+  overflow-wrap: anywhere;
   text-wrap: balance;
   color: var(--navy-ink);
 }

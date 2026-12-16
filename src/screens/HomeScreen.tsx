@@ -173,7 +173,7 @@ function DifficultyChip({ difficulty }: { difficulty: Props['difficulty'] }) {
 function Steps({ total, done }: { total: number; done: number }) {
   const showNumbers = total <= 10
   return (
-    <ol className="steps" aria-label={`${total}문제 중 ${done}문제 풀었어요`}>
+    <ol className={`steps ${showNumbers ? '' : 'is-many'}`} aria-label={`${total}문제 중 ${done}문제 풀었어요`}>
       {Array.from({ length: total }, (_, i) => {
         const state = i < done ? 'is-done' : i === done ? 'is-now' : ''
         return (

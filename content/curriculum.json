@@ -244,6 +244,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage8",
+      "title": "8단계 있어요·없어요",
+      "units": [
+        {
+          "id": "s8-u1",
+          "title": "あります·います",
+          "lessons": [
+            "e-aru",
+            "e-iru"
+          ]
+        },
+        {
+          "id": "s8-u2",
+          "title": "어디에 있어요",
+          "lessons": [
+            "e-ni",
+            "e-ichi"
+          ]
+        },
+        {
+          "id": "s8-u3",
+          "title": "어디예요?",
+          "lessons": [
+            "e-wa",
+            "e-review",
+            "e-story"
+          ]
+        }
+      ]
     }
   ]
 }

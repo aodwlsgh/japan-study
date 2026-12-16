@@ -70,12 +70,14 @@ function renderMixed(parts: JaPart[]): ReactNode[] {
 }
 
 const HANGUL = /[가-힣]/
+/** 설명 줄(→, =, +, 띄어쓰기가 있는 줄)도 낱말 단위로 묶는다: "待ち/ます"처럼 꺾이지 않게 */
+const EXPLAIN = /[→=+]|\s/
 
 /** 글 한 줄: 표기법을 풀어서 그린다 (한국어 설명 속 일본어도 OK) */
 export default function Ja({ text, className }: { text: string; className?: string }) {
   // 한국어가 섞인 글이면 일본어 낱말을 묶고, 일본어만 있는 글은 글자 사이 어디서나 줄을 바꾼다
   const parts = parseJa(text)
-  const nodes = HANGUL.test(text) ? renderMixed(parts) : renderParts(parts)
+  const nodes = HANGUL.test(text) || EXPLAIN.test(text) ? renderMixed(parts) : renderParts(parts)
   return className ? <span className={className}>{nodes}</span> : <>{nodes}</>
 }
 

@@ -36,7 +36,7 @@ export default function StoryReader({ lesson, mode, onDone, onQuit }: Props) {
       </header>
 
       <CoachBubble mood="happy">
-        {mode === 'start' ? lesson.intro : '이야기를 다시 읽어 볼까요? 답이 숨어 있어요'}
+        {mode === 'start' ? <Ja text={lesson.intro} /> : '이야기를 다시 읽어 볼까요? 답이 숨어 있어요'}
       </CoachBubble>
 
       <article className="story-card">

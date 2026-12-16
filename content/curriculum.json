@@ -213,6 +213,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage7",
+      "title": "7단계 て형",
+      "units": [
+        {
+          "id": "s7-u1",
+          "title": "て형 만들기",
+          "lessons": [
+            "t-ru",
+            "t-tte"
+          ]
+        },
+        {
+          "id": "s7-u2",
+          "title": "て형 더 알기",
+          "lessons": [
+            "t-ite",
+            "t-imasu"
+          ]
+        },
+        {
+          "id": "s7-u3",
+          "title": "이어서 말하기",
+          "lessons": [
+            "t-te",
+            "t-review",
+            "t-story"
+          ]
+        }
+      ]
     }
   ]
 }

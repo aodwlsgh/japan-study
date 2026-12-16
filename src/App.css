@@ -1027,16 +1027,26 @@
 
 .road {
   flex: 1;
+  min-width: 0;
   display: flex;
-  margin: 8px 0 4px;
-  padding: 0;
+  /* 단계가 많아지면 옆으로 밀어서 봐요 (칸 하나 최소 56px). 카드 끝까지 닿게 좌우로 넓힘 */
+  margin: 4px -14px 0;
+  padding: 4px 14px 4px;
   list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 14px;
+}
+.road::-webkit-scrollbar {
+  display: none;
 }
 
 .road-stop {
   position: relative;
-  flex: 1;
+  flex: 1 0 56px;
   min-width: 0;
+  scroll-snap-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1104,8 +1114,8 @@
 .road-name {
   /* 단계가 6개라 칸이 좁다: 조금 작게, 그래도 넘치면 글자 사이에서 줄바꿈 (옆 칸과 붙지 않게) */
   max-width: 100%;
-  font-size: clamp(0.64rem, 3.1vw, 0.75rem);
-  letter-spacing: -0.05em;
+  font-size: 0.75rem;
+  letter-spacing: -0.03em;
   line-height: 1.25;
   word-break: keep-all;
   overflow-wrap: anywhere;

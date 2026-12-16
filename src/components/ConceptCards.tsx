@@ -59,7 +59,7 @@ export default function ConceptCards({ lesson, mode, onDone, onQuit }: Props) {
 
       {index === 0 && (
         <CoachBubble mood="happy">
-          {mode === 'start' ? lesson.intro : mode === 'peek' ? '설명을 다시 볼까요? 천천히 읽어 봐요' : `「${lesson.title}」 개념을 다시 훑어봐요!`}
+          {mode === 'start' ? <Ja text={lesson.intro} /> : mode === 'peek' ? '설명을 다시 볼까요? 천천히 읽어 봐요' : `「${lesson.title}」 개념을 다시 훑어봐요!`}
         </CoachBubble>
       )}
 

@@ -198,6 +198,15 @@ function RoadmapCard({ stages, nextLesson, onStartLesson, onOpenStage }: Props) 
   const pct = sel && sel.totalLessons ? (sel.doneLessons / sel.totalLessons) * 100 : 0
   // 단계를 고르면 유닛 줄을 "지금 여기" 카드로 (없으면 맨 앞으로) 옮긴다. 화면 위아래는 움직이지 않게 가로로만
   const unitsRef = useRef<HTMLUListElement>(null)
+  // 단계 줄이 옆으로 길면: 처음 열 때 "지금 단계"가 가운데 보이게
+  const roadRef = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const road = roadRef.current
+    const now = road?.querySelector<HTMLElement>('.road-stop.is-current')
+    if (!road || !now || road.scrollWidth <= road.clientWidth) return
+    const left = now.getBoundingClientRect().left - road.getBoundingClientRect().left + road.scrollLeft
+    road.scrollLeft = Math.max(0, left - (road.clientWidth - now.offsetWidth) / 2)
+  }, [current?.id])
   useEffect(() => {
     const list = unitsRef.current
     if (!list) return
@@ -215,7 +224,7 @@ function RoadmapCard({ stages, nextLesson, onStartLesson, onOpenStage }: Props) 
         )}
       </div>
       <div className="roadmap-body">
-        <ol className="road">
+        <ol ref={roadRef} className="road">
           {stages.map((s, i) => {
             const icon: IconName = s.state === 'done' ? 'check' : s.state === 'current' ? 'flag' : i === stages.length - 1 ? 'trophy' : 'lock'
             const on = s.id === sel?.id

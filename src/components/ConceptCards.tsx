@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import Icon from './Icon'
 import type { CardExample, ConceptCard, Lesson, PartTag } from '../content/types'
@@ -145,12 +146,13 @@ function CardView({ card }: { card: ConceptCard }) {
                 </span>
               )}
               <div className="example-text">
+                {/* 🔊는 오른쪽에 띄워서, 둘째 줄부터는 글자가 버튼 아래까지 쓰게 한다 (좁은 폰에서 낱말 하나씩 줄이 바뀌지 않게) */}
+                {!ex.wrong && <SpeakButton text={ex.ja} />}
                 <p className="example-en" lang="ja">
                   <MarkedSentence example={ex} />
                 </p>
                 <p className="example-ko">{ex.ko}</p>
               </div>
-              {!ex.wrong && <SpeakButton text={ex.ja} />}
             </li>
           ))}
         </ul>
@@ -176,27 +178,38 @@ function CardView({ card }: { card: ConceptCard }) {
 /** 예문 속 조각에 품사 색깔 입히기 (조각은 / 로 나뉘어 있다) */
 function MarkedSentence({ example }: { example: CardExample }) {
   const marks = new Map((example.marks ?? []).map((m) => [m.word, m.tag]))
-  return (
-    <>
-      {splitJaPieces(example.ja).map((piece, i) => {
-        const key = pieceKey(piece.markup)
-        const tag = piece.word ? marks.get(key) : undefined
-        // 틀린 문장 예시(❌)는 누를 수 없게 (틀린 모양을 외우지 않게)
-        if (piece.word && !example.wrong) {
-          return (
-            <WordTap key={i} word={key} className={tag ? `pos-word pos-${tag}` : ''}>
-              <Ja text={piece.markup} />
-            </WordTap>
-          )
-        }
-        return tag ? (
-          <span key={i} className={`pos-word pos-${tag}`} title={PART_LABEL[tag].name}>
-            <Ja text={piece.markup} />
-          </span>
-        ) : (
-          <Ja key={i} text={piece.markup} />
-        )
-      })}
-    </>
-  )
+  const pieces = splitJaPieces(example.ja)
+  const nodes = pieces.map((piece, i) => {
+    const key = pieceKey(piece.markup)
+    const tag = piece.word ? marks.get(key) : undefined
+    // 틀린 문장 예시(❌)는 누를 수 없게 (틀린 모양을 외우지 않게)
+    if (piece.word && !example.wrong) {
+      return (
+        <WordTap key={i} word={key} className={tag ? `pos-word pos-${tag}` : ''}>
+          <Ja text={piece.markup} />
+        </WordTap>
+      )
+    }
+    return tag ? (
+      <span key={i} className={`pos-word pos-${tag}`} title={PART_LABEL[tag].name}>
+        <Ja text={piece.markup} />
+      </span>
+    ) : (
+      <Ja key={i} text={piece.markup} />
+    )
+  })
+  // 。、！？ 같은 부호가 혼자 다음 줄로 떨어지지 않게, 바로 앞 조각과 한 덩어리(줄바꿈 금지)로 묶는다 (JaTappable과 같은 규칙)
+  const out: ReactNode[] = []
+  nodes.forEach((node, i) => {
+    if (i > 0 && !pieces[i].word && /^[。、！？」』…!?.,]+$/.test(pieces[i].markup)) {
+      const prev = out.pop()
+      out.push(
+        <span key={`g${i}`} className="ja-nobreak">
+          {prev}
+          {node}
+        </span>,
+      )
+    } else out.push(node)
+  })
+  return <>{out}</>
 }

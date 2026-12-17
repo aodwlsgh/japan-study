@@ -2042,6 +2042,16 @@
 .example-text {
   flex: 1;
   min-width: 0;
+  display: flow-root;
+}
+.example-text .speak-button {
+  float: right;
+  margin: 0 0 4px 8px;
+}
+@media (max-width: 360px) {
+  .example-en {
+    font-size: 1.15rem;
+  }
 }
 .listen-box {
   width: 100%;

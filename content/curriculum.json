@@ -337,6 +337,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage11",
+      "title": "11단계 해도 돼요·하면 안 돼요",
+      "units": [
+        {
+          "id": "s11-u1",
+          "title": "해도 돼요? · 하면 안 돼요",
+          "lessons": [
+            "p-temoii",
+            "p-tewa"
+          ]
+        },
+        {
+          "id": "s11-u2",
+          "title": "여행에서 묻기 · 살고 있어요",
+          "lessons": [
+            "p-ryokou",
+            "p-sunde"
+          ]
+        },
+        {
+          "id": "s11-u3",
+          "title": "알아요 · 가지고 있어요",
+          "lessons": [
+            "p-shitte",
+            "p-review",
+            "p-story"
+          ]
+        }
+      ]
     }
   ]
 }

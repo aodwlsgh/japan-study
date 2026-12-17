@@ -62,6 +62,11 @@ describe('단계 진행 상황', () => {
     const s = stageSummaries(curriculum, new Set(['l1']))
     expect(s[0]).toMatchObject({ state: 'current', doneUnits: 1 })
   })
+  it('처음부터 열린 단계(고수 코스)는 앞 단계와 상관없이 지금 단계, 다 끝내면 완료', () => {
+    const c = { stages: [...curriculum.stages, { id: 'pro', title: '고수 반말', open: true, units: [{ id: 'u9', title: 'z', lessons: ['p1'] }] }] }
+    expect(stageSummaries(c, new Set()).map((x) => x.state)).toEqual(['current', 'locked', 'current'])
+    expect(stageSummaries(c, new Set(['p1'])).map((x) => x.state)).toEqual(['current', 'locked', 'done'])
+  })
   it('레슨 수도 센다 (유닛을 다 끝내지 않아도 레슨 하나마다 올라감)', () => {
     const c = { stages: [{ id: 's1', title: '1단계 왕초보 탈출', units: [{ id: 'u1', title: 'a', lessons: ['l1', 'l2', 'l3'] }, { id: 'u2', title: 'b', lessons: ['l4'] }] }] }
     const s = stageSummaries(c, new Set(['l1', 'l2']))

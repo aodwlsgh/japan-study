@@ -39,14 +39,16 @@ function dropBoundaries(text: string): string {
 
 /** 표기법 → 조각 목록 (단어 경계 / 는 버린다) */
 export function parseJa(text: string): JaPart[] {
+  // 경계 / 는 문장 전체에서 먼저 지운다 (잘라 낸 조각에서 지우면 {今|いま}/{何時|なんじ} 의 / 처럼 양옆이 안 보여서 남는다)
+  const t = dropBoundaries(text)
   const out: JaPart[] = []
   let last = 0
-  for (const m of text.matchAll(RUBY)) {
-    if (m.index > last) out.push({ text: dropBoundaries(text.slice(last, m.index)) })
+  for (const m of t.matchAll(RUBY)) {
+    if (m.index > last) out.push({ text: t.slice(last, m.index) })
     out.push({ base: m[1], reading: m[2] })
     last = m.index + m[0].length
   }
-  if (last < text.length) out.push({ text: dropBoundaries(text.slice(last)) })
+  if (last < t.length) out.push({ text: t.slice(last) })
   return out.filter((p) => !('text' in p) || p.text !== '')
 }
 

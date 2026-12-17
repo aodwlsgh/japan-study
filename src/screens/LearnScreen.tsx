@@ -45,6 +45,8 @@ type Props = {
   onStartPlacement: () => void
   /** 수준 진단 테스트 문제 수 */
   placementSize: number
+  /** 진단 테스트에 들어가는 단계 수 (고수 코스 빼고) */
+  placementStageCount: number
   /** 처음 보여 줄 단계 (홈 로드맵에서 단계를 골랐을 때) */
   openStage?: string | null
   /** 처음 열 때 화면을 옮길 레슨 */
@@ -106,16 +108,16 @@ function PlacementCard({ save, size, stageCount, onStart }: { save: SaveData; si
 
 /** "1단계 왕초보 탈출" → { step: '1단계', name: '왕초보 탈출' } */
 function splitTitle(title: string): { step: string; name: string } {
-  const m = title.match(/^(\d+단계)\s*(.*)$/)
+  const m = title.match(/^(\d+단계|고수\d*)\s*(.*)$/)
   return m ? { step: m[1], name: m[2] } : { step: '', name: title }
 }
 
 /** 학습 탭: 하늘 섬 학습 지도 (한 번에 한 단계, "전체 보기"로 다른 단계) */
-export default function LearnScreen({ onStartPlacement, placementSize, curriculum, openStage, ...props }: Props) {
-  const { save, lessons, unlocked, currentId } = props
+export default function LearnScreen({ onStartPlacement, placementSize, placementStageCount, curriculum, openStage, ...props }: Props) {
+  const { save, lessons, unlocked } = props
   // 처음에는 "지금 할 레슨"이 있는 단계를 보여 준다 (다 끝냈으면 마지막 단계)
   const homeStage =
-    curriculum.stages.find((s) => s.units.some((u) => currentId !== null && u.lessons.includes(currentId))) ??
+    curriculum.stages.find((s) => s.units.some((u) => props.currentId !== null && u.lessons.includes(props.currentId))) ??
     curriculum.stages[curriculum.stages.length - 1]
   const [stageId, setStageId] = useState(openStage ?? homeStage.id)
   const [picking, setPicking] = useState(false)
@@ -123,17 +125,24 @@ export default function LearnScreen({ onStartPlacement, placementSize, curriculu
   const { step, name } = splitTitle(stage.title)
 
   const ids = stage.units.flatMap((u) => u.lessons)
+  // 고수 코스(처음부터 열린 단계)를 볼 때는 그 코스 안의 다음 레슨을 "지금 레슨"으로
+  const currentId =
+    stage.open && (props.currentId === null || !ids.includes(props.currentId))
+      ? (ids.find((id) => unlocked.has(id) && !save.lessons[id]) ?? null)
+      : props.currentId
   const doneCount = ids.filter((id) => save.lessons[id]).length
   const current = lessons.find((l) => l.id === currentId)
   const resuming = current && save.bookmarks[`lesson:${current.id}`]
   const bubble =
     currentId === null
-      ? { big: '모든 레슨 완료', small: '복습으로 실력을 지켜 가요!' }
+      ? { big: stage.open ? '고수 코스 완료' : '모든 레슨 완료', small: '복습으로 실력을 지켜 가요!' }
       : resuming
         ? { big: '이어서 풀어 볼까요?', small: `'${current.title}' 하던 곳부터 시작해요` }
         : !ids.includes(currentId)
           ? { big: '여기는 아직 잠겨 있어요', small: '지금 단계를 끝내면 열려요!' }
-          : { big: '오늘도 화이팅이에요!', small: `이 단계 레슨 ${ids.length - doneCount}개 남았어요. 한 걸음씩!` }
+          : stage.open && doneCount === 0
+            ? { big: '고수 코스에 온 걸 환영해요!', small: '회화가 되는 사람을 위한 코스예요. 처음부터 열려 있어요' }
+            : { big: '오늘도 화이팅이에요!', small: `이 단계 레슨 ${ids.length - doneCount}개 남았어요. 한 걸음씩!` }
 
   const [today] = useState(() => new Date())
   const week = thisWeek(today)
@@ -161,9 +170,9 @@ export default function LearnScreen({ onStartPlacement, placementSize, curriculu
         전체 보기 ›
       </button>
 
-      {stage.id === curriculum.stages[0].id && placementSize > 0 && <PlacementCard save={save} size={placementSize} stageCount={curriculum.stages.length} onStart={onStartPlacement} />}
+      {stage.id === curriculum.stages[0].id && placementSize > 0 && <PlacementCard save={save} size={placementSize} stageCount={placementStageCount} onStart={onStartPlacement} />}
 
-      <LessonMap {...props} stage={stage} />
+      <LessonMap {...props} currentId={currentId} stage={stage} />
 
       <div className="sky-week">
         <span className="sky-week-title">이번 주 학습 기록</span>

@@ -9,6 +9,12 @@ describe('후리가나 표기 읽기', () => {
   it('읽는 소리(가나)', () => expect(readingJa(s)).toBe('わたしはがくせいです。'))
   it('보내는 가나(오쿠리가나)는 괄호 밖', () => expect(readingJa('{食|た}べます')).toBe('たべます'))
   it('표기가 없는 글은 그대로', () => expect(parseJa('안녕하세요')).toEqual([{ text: '안녕하세요' }]))
+  it('후리가나 한자 두 개 사이의 / 도 지운다 ({今|いま}/{何時|なんじ})', () =>
+    expect(parseJa('{今|いま}/{何時|なんじ}/ですか。')).toEqual([
+      { base: '今', reading: 'いま' },
+      { base: '何時', reading: 'なんじ' },
+      { text: 'ですか。' },
+    ]))
   it('한국어 설명 속 일본어도', () =>
     expect(parseJa('{学生|がくせい}는 학생')).toEqual([{ base: '学生', reading: 'がくせい' }, { text: '는 학생' }]))
 })

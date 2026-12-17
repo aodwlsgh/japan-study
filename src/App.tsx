@@ -10,6 +10,8 @@ import {
   mockTests,
   placementUnits,
   placementSize,
+  placementStageCount,
+  openStageIds,
   questionPool,
   unlockedLessonIds,
   wordCourse,
@@ -400,7 +402,20 @@ export default function App() {
     [qHistory],
   )
   // 다음 레슨: 건너뛴 레슨은 빼고, 아직 안 끝낸 열린 레슨 중 맨 앞
+  // 마지막으로 끝낸 레슨이 고수 코스(처음부터 열린 단계)면, 그 코스의 다음 레슨을 먼저 (고수 친구가 매번 히라가나로 돌아가지 않게)
+  const proNext = useMemo(() => {
+    let last: { id: string; at: number } | null = null
+    for (const [id, r] of Object.entries(save.lessons)) {
+      const at = new Date(r.lastCompletedAt).getTime()
+      if (!last || at > last.at) last = { id, at }
+    }
+    const stage = last && curriculum.stages.find((s) => openStageIds.has(s.id) && s.units.some((u) => u.lessons.includes(last.id)))
+    if (!stage) return null
+    const ids = stage.units.flatMap((u) => u.lessons)
+    return lessonsInOrder.find((l) => ids.includes(l.id) && unlocked.has(l.id) && !completed.has(l.id)) ?? null
+  }, [save.lessons, unlocked, completed])
   const nextLesson =
+    proNext ??
     lessonsInOrder.find((l) => unlocked.has(l.id) && !completed.has(l.id) && !placed.has(l.id)) ??
     lessonsInOrder.find((l) => unlocked.has(l.id) && !completed.has(l.id)) ??
     null
@@ -604,6 +619,7 @@ export default function App() {
                 wordDue={wordDue}
                 onOpenWords={openWords}
                 onStartPlacement={startPlacement}
+                proStage={curriculum.stages.find((s) => s.open)?.id}
                 league={
                   <LeagueCard
                     save={save}
@@ -630,6 +646,7 @@ export default function App() {
                 onOpenCards={(lesson) => setScreen({ name: 'cards', lessonId: lesson.id })}
                 onStartPlacement={startPlacement}
                 placementSize={placementSize}
+                placementStageCount={placementStageCount}
               />
             )}
             {screen.tab === 'wrong' && (

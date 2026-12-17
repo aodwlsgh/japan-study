@@ -5233,3 +5233,14 @@ select {
 .road-unit.is-locked {
   opacity: 0.6;
 }
+
+/* 홈: 처음 온 사람에게 고수 코스 바로 가기 */
+.home-pro-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  margin-top: 10px;
+  font-size: 0.9rem;
+}

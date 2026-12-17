@@ -137,6 +137,11 @@ export type Curriculum = {
   stages: {
     id: string
     title: string
+    /**
+     * true = 처음부터 열린 단계 (고수 코스). 앞 단계를 끝내지 않아도 들어갈 수 있고,
+     * 그 안의 레슨은 따로 차례대로 열린다. 진단 테스트에는 넣지 않는다. 학습 지도의 맨 뒤에 둔다.
+     */
+    open?: boolean
     units: { id: string; title: string; lessons: string[] }[]
   }[]
 }

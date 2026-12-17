@@ -368,6 +368,38 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pro1",
+      "title": "고수1 친구처럼 말하기",
+      "open": true,
+      "units": [
+        {
+          "id": "pro1-u1",
+          "title": "반말 기본",
+          "lessons": [
+            "g-futsu1",
+            "g-futsu2"
+          ]
+        },
+        {
+          "id": "pro1-u2",
+          "title": "맞장구 · ~たら",
+          "lessons": [
+            "g-aizuchi",
+            "g-tara"
+          ]
+        },
+        {
+          "id": "pro1-u3",
+          "title": "줄임말과 실전",
+          "lessons": [
+            "g-chau",
+            "g-review",
+            "g-story"
+          ]
+        }
+      ]
     }
   ]
 }

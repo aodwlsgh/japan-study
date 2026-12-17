@@ -31,6 +31,16 @@ export function openLessons(completed: Set<string>, order: Lesson[]): Set<string
 }
 
 /**
+ * 길(track)이 여러 개일 때 열려 있는 레슨: 길마다 따로 openLessons 를 계산해서 합친다.
+ * (기본 길 = 1단계부터 차례로, 고수 코스처럼 처음부터 열린 단계 = 그 단계 안에서만 차례로)
+ */
+export function openLessonsByTrack(completed: Set<string>, tracks: Lesson[][]): Set<string> {
+  const open = new Set<string>()
+  for (const track of tracks) for (const id of openLessons(completed, track)) open.add(id)
+  return open
+}
+
+/**
  * 오늘의 퀘스트·복습에 쓸 레슨: 열린 레슨 중 "시작해 본" 레슨만 (설명 카드를 먼저 보게).
  * 시작해 본 레슨 = 끝냈거나, 문제를 하나라도 풀었거나, 책갈피가 있는 레슨.
  * 하나도 없으면(완전 처음) 맨 앞 열린 레슨 하나.

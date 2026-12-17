@@ -40,6 +40,8 @@ type Props = {
   league?: ReactNode
   /** 수준 진단 테스트 시작 (처음 온 사람에게만 홈에 안내) */
   onStartPlacement?: () => void
+  /** 고수 코스 단계 id (있으면 처음 온 사람에게 "회화가 되면 고수 코스로" 안내) */
+  proStage?: string
 }
 
 
@@ -84,6 +86,11 @@ export default function HomeScreen(props: Props) {
           <button className="big-button soft" onClick={props.onStartPlacement}>
             {save.bookmarks.placement ? '이어서' : '진단 테스트 보기'}
           </button>
+          {props.proStage && (
+            <button className="text-button home-pro-link" onClick={() => props.onOpenStage(props.proStage!)}>
+              회화가 되면 고수 코스로 <Icon name="chevron" size={0.85} />
+            </button>
+          )}
         </section>
       )}
 

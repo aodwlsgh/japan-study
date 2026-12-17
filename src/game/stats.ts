@@ -97,7 +97,9 @@ export function stageSummaries(curriculum: Curriculum, completed: Set<string>): 
     const doneLessons = ids.filter((id) => completed.has(id)).length
     const totalLessons = ids.length
     let state: StageState
-    if (currentFound) state = 'locked'
+    // 처음부터 열린 단계(고수 코스)는 앞 단계와 상관없이: 다 끝냈으면 done, 아니면 current
+    if (stage.open) state = doneUnits === totalUnits ? 'done' : 'current'
+    else if (currentFound) state = 'locked'
     else if (doneUnits === totalUnits) state = 'done'
     else {
       state = 'current'

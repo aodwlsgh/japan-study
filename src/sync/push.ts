@@ -3,6 +3,7 @@
 // - 창고 시계가 매시 정각에 그 시간에 맞는 폰 중 오늘 공부 안 한 사람에게 보낸다
 import type { KeyValueStore } from '../storage/save.ts'
 import { SyncError, type Session, type SyncClient } from './client.ts'
+import { notifySettingsPath, phoneKind } from '../device.ts'
 
 /** 알림 보내는 쪽 공개 열쇠 (비밀 열쇠는 창고 비밀 칸에만 있다) */
 export const VAPID_PUBLIC = 'BIESTcc94cG-7kuRSs2bB7APAe-eSageLQZSJEkChdpllN9BNJL6ndrI9C4MFNRipGyj0QcaAxblgbYiZUZeZKo'
@@ -22,8 +23,7 @@ export function hourLabel(h: number): string {
 export function pushSupport(installed: boolean): PushSupport {
   const hasApi = typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
   if (!hasApi) {
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    return ios && !installed ? 'not-installed' : 'unsupported'
+    return phoneKind() === 'ios' && !installed ? 'not-installed' : 'unsupported'
   }
   if (Notification.permission === 'denied') return 'denied'
   return 'ok'
@@ -67,7 +67,7 @@ const subPath = (endpoint: string) => `push_subs?endpoint=eq.${encodeURIComponen
 /** 알림 켜기: 허락 묻기 → 알림 주소 만들기 → 창고에 넣기 */
 export async function enableReminder(client: SyncClient, session: Session, hour: number, store: Storage): Promise<Reminder> {
   const perm = await Notification.requestPermission()
-  if (perm !== 'granted') throw new SyncError('auth', '알림을 허용하지 않았어요. 아이폰 설정 → 알림 → 달콩이일본어에서 켤 수 있어요.')
+  if (perm !== 'granted') throw new SyncError('auth', `알림을 허용하지 않았어요. ${notifySettingsPath(phoneKind())}에서 켤 수 있어요.`)
   const reg = await registration()
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC) }))
   const j = sub.toJSON()

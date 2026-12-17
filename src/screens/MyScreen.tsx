@@ -15,6 +15,7 @@ import { shellBalance } from '../game/shop'
 import { studyDays } from '../game/stats'
 import { allVoices, currentVoice, japaneseVoiceList, onVoicesChanged, speak, speechSupported, voiceKey } from '../sound/speech'
 import type { SaveData } from '../storage/save'
+import { installNote, phoneKind, soundHelp, voiceHelp } from '../device.ts'
 
 type SettingKey = 'sound' | 'autoSpeak' | 'slowSpeak' | 'furigana'
 type Props = {
@@ -108,7 +109,7 @@ export default function MyScreen({ save, installed, onToggle, onChooseVoice, onT
 
       <section className="setting-card">
         <h2>앱 정보</h2>
-        {!installed && <p className="small-note">기록은 홈 화면 아이콘으로 열었을 때만 이어져요</p>}
+        {!installed && installNote(phoneKind()) && <p className="small-note">{installNote(phoneKind())}</p>}
         <UpdatePanel />
       </section>
 
@@ -148,11 +149,9 @@ function VoiceCheck({ chosen, onChoose }: { chosen?: string; onChoose: (voice: s
         {voice ? `지금 목소리: ${voice.name} (${voice.lang})` : '일본어 목소리를 찾지 못했어요. 아래 안내대로 폰에 일본어 목소리를 넣어 주세요.'}
       </p>
       {!voice && (
-        <p className="small-note">
-          아이폰 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 일본어 → 목소리(예: Kyoko)를 내려받은 뒤 앱을 다시 열어 주세요.
-        </p>
+        <p className="small-note">{voiceHelp(phoneKind())}</p>
       )}
-      <p className="small-note">소리가 안 나면 ① 폰 옆 무음 스위치 ② 볼륨 버튼을 확인해 주세요.</p>
+      <p className="small-note">{soundHelp(phoneKind())}</p>
       {list.length > 0 && (
         <details className="voice-picker">
           <summary>목소리 직접 고르기 (이 폰에서 찾은 일본어 목소리 {list.length}개)</summary>

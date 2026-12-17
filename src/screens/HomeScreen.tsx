@@ -8,6 +8,7 @@ import { dayKey } from '../game/day'
 import { DAILY_QUEST_SIZE, REVIEW_IN_QUEST, difficultyLabel, type Difficulty } from '../game/quest'
 import { studyDays, thisWeek, weeklyMinutes, type StageSummary } from '../game/stats'
 import type { SaveData } from '../storage/save'
+import { installNote, phoneKind } from '../device.ts'
 
 /** action: 'weak' 이면 약점 연습(리뷰 탭)으로 가는 버튼을 같이 보여 준다 */
 export type Greeting = { small: string; big: string; action?: 'weak' }
@@ -122,7 +123,7 @@ export default function HomeScreen(props: Props) {
         />
       </div>
 
-      {!props.installed && <p className="status">기록은 홈 화면 아이콘으로 열었을 때만 이어져요</p>}
+      {!props.installed && installNote(phoneKind()) && <p className="status">{installNote(phoneKind())}</p>}
     </>
   )
 }

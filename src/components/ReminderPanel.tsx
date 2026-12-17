@@ -13,6 +13,7 @@ import {
   type Reminder,
 } from '../sync/push'
 import type { SyncApi } from '../sync/useSync'
+import { notifySettingsPath, phoneKind } from '../device.ts'
 
 /** 마이 탭: 오늘 공부를 안 했으면 정한 시간에 알림 받기 */
 export default function ReminderPanel({ sync, installed }: { sync: SyncApi; installed: boolean }) {
@@ -81,7 +82,7 @@ export default function ReminderPanel({ sync, installed }: { sync: SyncApi; inst
       ) : support === 'unsupported' ? (
         <p className="small-note">이 폰(브라우저)은 알림을 지원하지 않아요.</p>
       ) : support === 'denied' && !reminder ? (
-        <p className="small-note">알림이 막혀 있어요. 아이폰 설정 → 알림 → 달콩이일본어 → "알림 허용"을 켜고 앱을 다시 열어 주세요.</p>
+        <p className="small-note">알림이 막혀 있어요. {notifySettingsPath(phoneKind())}을 켜고 앱을 다시 열어 주세요.</p>
       ) : (
         <div className="reminder-body">
           <p className="small-note">

@@ -80,7 +80,7 @@ import { ChoiceBox, RecoveryCodeBox } from './components/AccountPanel'
 import { BEFORE_RESTORE_KEY, createEmptySave, loadSave, MAX_HEARTS, migrate, writeSave, type SaveData } from './storage/save'
 import './App.css'
 
-/** iPhone 홈 화면 아이콘으로 열렸는지 확인 */
+/** 홈 화면 아이콘(설치한 앱)으로 열렸는지 확인: 아이폰, 안드로이드 둘 다 */
 function isInstalled(): boolean {
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
   return iosStandalone || window.matchMedia('(display-mode: standalone)').matches

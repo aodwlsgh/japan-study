@@ -1,3 +1,4 @@
+import { showPlacementHint } from '../game/placement'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Dalkong from '../components/Dalkong'
 import Icon, { type IconName } from '../components/Icon'
@@ -37,7 +38,10 @@ type Props = {
   onOpenWords: () => void
   /** 이번 주 친구 랭킹 (로그인했을 때만) */
   league?: ReactNode
+  /** 수준 진단 테스트 시작 (처음 온 사람에게만 홈에 안내) */
+  onStartPlacement?: () => void
 }
+
 
 const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일']
 
@@ -67,6 +71,21 @@ export default function HomeScreen(props: Props) {
           </span>
         </button>
       </section>
+
+      {props.onStartPlacement && showPlacementHint(save) && (
+        <section className="placement-card home-placement" aria-label="수준 진단 테스트 안내">
+          <div className="placement-card-head">
+            <span className="placement-card-icon"><Icon name="compass" /></span>
+            <div>
+              <strong>{save.bookmarks.placement ? '수준 진단 테스트 푸는 중' : '일본어를 조금 알아요?'}</strong>
+              <span>수준 진단으로 아는 단계는 건너뛰어요. 완전 처음이면 안 해도 돼요.</span>
+            </div>
+          </div>
+          <button className="big-button soft" onClick={props.onStartPlacement}>
+            {save.bookmarks.placement ? '이어서' : '진단 테스트 보기'}
+          </button>
+        </section>
+      )}
 
       <MissionCard {...props} />
       <RoadmapCard {...props} />

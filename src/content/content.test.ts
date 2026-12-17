@@ -53,6 +53,14 @@ describe('검사기가 실수를 진짜로 잡아내는지 (일본어)', () => {
     expect(run({ ...ok, sentence: 'わたし/は/___。', choices: ['{学生|がくせい}です', '{学生|がくせい}だ'] }).join()).toContain('정중체·보통체'))
   it('ます / る 짝도 잡음', () =>
     expect(run({ ...ok, sentence: 'わたし/は/___。', choices: ['{食|た}べます', '{食|た}べる'] }).join()).toContain('정중체·보통체'))
+  it('진단 문제 id가 레슨에 없음', () => {
+    const problems = validateLessons([{ id: 'l', title: 't', intro: 'i', placement: 'zz', questions: [ok] } as unknown as Lesson])
+    expect(problems.map((p) => p.message).join()).toContain('placement')
+  })
+  it('진단 문제가 레슨에 있으면 통과', () => {
+    expect(validateLessons([{ id: 'l', title: 't', intro: 'i', placement: 'x', questions: [ok] } as unknown as Lesson])).toEqual([])
+  })
+
   it('id 중복', () => {
     const problems = validateLessons([{ id: 'l', title: 't', intro: 'i', questions: [ok, ok] } as unknown as Lesson])
     expect(problems.map((p) => p.message).join()).toContain('겹침')

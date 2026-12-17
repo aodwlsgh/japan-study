@@ -233,6 +233,11 @@ export function validateLessons(lessons: Lesson[]): Problem[] {
       problems.push({ where, message: '문제가 하나도 없음' })
       continue
     }
+    if (lesson.placement !== undefined) {
+      const chosen = lesson.questions.find((q) => q.id === lesson.placement)
+      if (!chosen) problems.push({ where, message: `placement: 진단 문제 "${lesson.placement}"가 이 레슨에 없음` })
+      else if (chosen.type === 'listen') problems.push({ where, message: 'placement: 진단 문제는 듣기가 아닌 문제로 (소리를 못 켠 사람도 풀 수 있게)' })
+    }
     for (const q of lesson.questions) {
       if (questionIds.has(q.id)) problems.push({ where: `문제 ${q.id}`, message: '문제 id가 다른 문제와 겹침' })
       questionIds.add(q.id)

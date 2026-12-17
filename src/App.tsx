@@ -21,7 +21,7 @@ import CourseCard from './components/CourseCard'
 import CourseLearnScreen from './screens/CourseLearnScreen'
 import MockCard from './components/MockCard'
 import { mockResults, nextMockTest, bandFor } from './game/mock'
-import { buildPlacementTest } from './game/placement'
+import { buildPlacementTest, placementShouldStop } from './game/placement'
 import LeagueCard from './components/LeagueCard'
 import { isWordId, lookupWord, wordQuestionById } from './content/words'
 import { pieceKey, splitJaPieces } from './content/ja'
@@ -130,7 +130,7 @@ function placementMessage(reward: Reward): string {
   const passed = reward.placement?.units.filter((u) => u.passed).length ?? 0
   if (passed === 0) return '처음부터 차근차근 가면 돼요! 달콩이가 하나씩 알려 줄게요'
   const total = reward.placement?.units.length ?? 0
-  if (passed === total) return '와! 1~4단계를 다 알고 있네요. 5단계 문법부터 같이 공부해 봐요'
+  if (passed === total) return '와! 지금 있는 단계를 모두 알고 있네요. 복습하면서 새 단계를 기다려 봐요'
   return `${passed}개 유닛은 건너뛸 수 있어요! 나머지를 같이 공부해 봐요`
 }
 
@@ -444,6 +444,10 @@ export default function App() {
     const key = bookmarkKey(kind, lessonId)
     const saved = current.bookmarks[key]
     const resumed = saved ? resumeSession(saved, findQuestion) : null
+    if (resumed && !resumed.finished && kind === 'placement' && placementShouldStop(placementUnits, saved?.results ?? {})) {
+      finish(kind, key, { ...resumed, queue: [], finished: true })
+      return
+    }
     if (resumed && !resumed.finished) {
       setScreen({ name: 'play', kind, key, session: resumed, round: Date.now(), lessonId })
       return
@@ -511,7 +515,9 @@ export default function App() {
             ? mockMessage(reward)
           : pick(good ? coach.finishGood : coach.finishOkay, Math.random)
     setCoachMessage(greeting(next, []))
-    setScreen({ name: 'result', kind, reward, correct: session.firstTryCorrect, total: session.total, message })
+    // 진단 테스트는 일찍 끝날 수 있어서, 실제로 푼 문제 수로 보여 준다
+    const total = kind === 'placement' ? session.answeredCount : session.total
+    setScreen({ name: 'result', kind, reward, correct: session.firstTryCorrect, total, message })
   }
 
   /** 따라 말하기를 끝냄: 경험치 + 연속 학습일 */
@@ -595,6 +601,7 @@ export default function App() {
                 wordCount={savedWords(save).length}
                 wordDue={wordDue}
                 onOpenWords={openWords}
+                onStartPlacement={startPlacement}
                 league={
                   <LeagueCard
                     save={save}
@@ -717,6 +724,11 @@ export default function App() {
           autoSpeak={save.settings.autoSpeak ?? false}
           onAnswered={(record, s) => answered(screen.key, record, s)}
           onFinish={(s) => finish(screen.kind, screen.key, s)}
+          shouldStop={
+            screen.kind === 'placement'
+              ? () => placementShouldStop(placementUnits, saveRef.current.bookmarks[screen.key]?.results ?? {})
+              : undefined
+          }
           onQuit={() => pause({ name: 'home', tab: returnTab(screen.kind) })}
           onHeartsOut={() => pause({ name: 'hearts-out' })}
           lesson={screen.lessonId ? lessons.find((l) => l.id === screen.lessonId) : undefined}

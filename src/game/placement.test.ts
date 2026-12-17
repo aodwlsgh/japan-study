@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Lesson, Question } from '../content/types.ts'
-import { buildPlacementTest, placementOutcome, placementQuestionOf, type PlacementUnit } from './placement.ts'
+import { buildPlacementTest, placementOutcome, placementQuestionOf, placementShouldStop, showPlacementHint, type PlacementUnit } from './placement.ts'
 
 const q = (id: string, level: 1 | 2, type: Question['type'] = 'choice'): Question =>
   ({ id, level, type, prompt: '', hint: '', explanation: '', question: 'x', choices: ['a', 'b'], answer: 0 }) as Question
@@ -60,5 +60,38 @@ describe('1~4단계 진단 테스트', () => {
     const all = Object.fromEntries(buildPlacementTest(units).map((x) => [x.id, true]))
     const r = placementOutcome(units, { ...all, aa1: false })
     expect(r.units.map((u) => u.passed)).toEqual([false, true, true])
+  })
+})
+
+describe('진단 테스트 일찍 끝내기', () => {
+  const two = (p: string): Lesson[] => [lesson(`${p}a`, [q(`${p}a1`, 2)]), lesson(`${p}b`, [q(`${p}b1`, 2)])]
+  const unit = (id: string, stage: string): PlacementUnit => ({ id, title: id, stage, stageTitle: `단계 ${stage}`, lessons: two(id) })
+  const units = [unit('a', 's1'), unit('b', 's1'), unit('c', 's1'), unit('d', 's2')]
+
+  it('한 단계에서 모르는 유닛이 2개가 되면 끝', () => {
+    expect(placementShouldStop(units, {})).toBe(false)
+    expect(placementShouldStop(units, { aa1: false })).toBe(false)
+    expect(placementShouldStop(units, { aa1: false, ab1: true, ba1: true, bb1: false })).toBe(true)
+  })
+
+  it('다른 단계에서 하나씩 틀린 것은 끝내지 않음', () => {
+    const all = Object.fromEntries(buildPlacementTest(units).map((x) => [x.id, true]))
+    expect(placementShouldStop(units, { ...all, aa1: false, da1: false })).toBe(false)
+  })
+
+  it('일찍 끝나서 못 푼 유닛은 "앞 단계부터" + 단계 이름이 붙음', () => {
+    const r = placementOutcome(units, { aa1: false, ab1: true, ba1: false, bb1: true })
+    expect(r.units.map((u) => [u.passed, u.blocked ?? false])).toEqual([[false, false], [false, false], [false, true], [false, true]])
+    expect(r.units[0].stage).toBe('단계 s1')
+    expect(r.lessons).toEqual([])
+  })
+})
+
+describe('홈의 진단 테스트 안내', () => {
+  const done = { bestCorrect: 12, total: 12, timesCompleted: 1, lastCompletedAt: '' }
+  it('처음 온 사람에게만 보임', () => {
+    expect(showPlacementHint({ lessons: {} })).toBe(true)
+    expect(showPlacementHint({ lessons: { a: done, b: done, c: done } })).toBe(false)
+    expect(showPlacementHint({ lessons: {}, placement: { doneAt: '', lessons: [], units: [] } })).toBe(false)
   })
 })

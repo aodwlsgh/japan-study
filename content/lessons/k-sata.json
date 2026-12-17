@@ -95,6 +95,7 @@
       ]
     }
   ],
+  "placement": "k-sata-005",
   "questions": [
     {
       "id": "k-sata-001",

@@ -34,6 +34,20 @@ const BAND_STEPS = [
   { low: 600, label: '600+' },
 ]
 
+/** 진단 결과를 단계별로 묶기: 단계 이름, 유닛 수, 건너뛸 수 있는 유닛 수, 테스트가 일찍 끝나서 못 본 단계인지 */
+function placementStages(units: NonNullable<Reward['placement']>['units']) {
+  const groups: { stage: string; total: number; passed: number; blocked: boolean }[] = []
+  for (const u of units) {
+    const name = u.stage ?? u.title
+    let g = groups.find((x) => x.stage === name)
+    if (!g) groups.push((g = { stage: name, total: 0, passed: 0, blocked: true }))
+    g.total += 1
+    if (u.passed) g.passed += 1
+    if (!u.blocked) g.blocked = false
+  }
+  return groups
+}
+
 export default function ResultScreen({ kind, reward, correct, total, message, onHome }: Props) {
   const levelUp = reward.levelAfter > reward.levelBefore
   const extended = reward.streakEvents.find((e) => e.kind === 'extended')
@@ -48,14 +62,16 @@ export default function ResultScreen({ kind, reward, correct, total, message, on
           {correct} / {total} 맞혔어요
         </p>
         <ul className="reward-list placement-list">
-          {units.map((u) => (
-            <li key={u.id} className={u.passed ? 'is-passed' : ''}>
-              <span>{u.title}</span>
-              <strong>{u.passed ? '건너뛰기 가능' : u.blocked ? '앞 단계부터' : '배워요'}</strong>
+          {placementStages(units).map((g) => (
+            <li key={g.stage} className={g.passed === g.total ? 'is-passed' : ''}>
+              <span>{g.stage}</span>
+              <strong>
+                {g.passed === g.total ? '건너뛰기 가능' : g.passed > 0 ? `${g.total}개 중 ${g.passed}개 건너뛰기` : g.blocked ? '앞 단계부터' : '배워요'}
+              </strong>
             </li>
           ))}
         </ul>
-        {units.some((u) => u.blocked) && <p className="placement-note">앞 단계에서 배울 유닛이 2개 이상이면, 그 뒤 단계는 앞 단계를 배운 다음에 차근차근 가요.</p>}
+        {units.some((u) => u.blocked) && <p className="placement-note">한 단계에서 모르는 유닛이 2개 나오면 테스트를 거기서 끝내요. 그 뒤 단계는 앞 단계를 배운 다음에 차근차근 가요.</p>}
         <p className="placement-note">건너뛸 수 있는 레슨도 열려만 있어요. 직접 끝내야 별과 단계 완료 선물을 받아요.</p>
         <div className="result-coach">
           <Dalkong size={90} mood="happy" pose="point" className="mascot" />

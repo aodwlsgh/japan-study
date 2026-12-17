@@ -52,7 +52,7 @@ type Props = {
 }
 
 /** 수준 진단 테스트 카드: 아직 안 봤으면 크게, 봤으면 결과와 "다시 보기" */
-function PlacementCard({ save, size, onStart }: { save: SaveData; size: number; onStart: () => void }) {
+function PlacementCard({ save, size, stageCount, onStart }: { save: SaveData; size: number; stageCount: number; onStart: () => void }) {
   const bm = save.bookmarks.placement
   const result = save.placement
   if (bm) {
@@ -78,7 +78,7 @@ function PlacementCard({ save, size, onStart }: { save: SaveData; size: number; 
           <span className="placement-card-icon"><Icon name="compass" /></span>
           <div>
             <strong>수준 진단 테스트</strong>
-            <span>{size}문제, 약 {Math.max(5, Math.round(size * 0.4))}분. 1~4단계에서 아는 유닛은 건너뛰어요!</span>
+            <span>1~{stageCount}단계, 최대 {size}문제. 모르는 문제가 많으면 일찍 끝나요. 아는 유닛은 건너뛰어요!</span>
           </div>
         </div>
         <button className="big-button" onClick={onStart}>
@@ -161,7 +161,7 @@ export default function LearnScreen({ onStartPlacement, placementSize, curriculu
         전체 보기 ›
       </button>
 
-      {stage.id === curriculum.stages[0].id && placementSize > 0 && <PlacementCard save={save} size={placementSize} onStart={onStartPlacement} />}
+      {stage.id === curriculum.stages[0].id && placementSize > 0 && <PlacementCard save={save} size={placementSize} stageCount={curriculum.stages.length} onStart={onStartPlacement} />}
 
       <LessonMap {...props} stage={stage} />
 

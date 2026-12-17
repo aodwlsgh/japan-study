@@ -120,6 +120,8 @@ export type Lesson = {
   cards?: ConceptCard[]
   /** 이야기 레슨: 문제 풀기 전에 읽는 짧은 이야기 (설명 카드 대신) */
   story?: Story
+  /** 수준 진단 테스트에 낼 문제 id (없으면 가장 어려운 단계의 듣기가 아닌 첫 문제) */
+  placement?: string
   questions: Question[]
 }
 

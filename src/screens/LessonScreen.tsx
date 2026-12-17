@@ -27,6 +27,8 @@ type Props = {
   /** 문제 하나를 풀 때마다 (바로 저장) */
   onAnswered: (record: AnswerRecord, session: SessionState) => void
   onFinish: (session: SessionState) => void
+  /** 다음 문제로 넘어가기 전에 판을 일찍 끝낼지 (수준 진단 테스트: 모르는 유닛이 많으면 끝) */
+  shouldStop?: () => boolean
   onQuit: () => void
   /** 하트가 0이 됐을 때 */
   onHeartsOut: () => void
@@ -37,7 +39,7 @@ type Props = {
 }
 
 export default function LessonScreen(props: Props) {
-  const { kind, initialSession, coach, hearts, sound, autoSpeak, onAnswered, onFinish, onQuit, onHeartsOut, lesson, lessonOf } = props
+  const { kind, initialSession, coach, hearts, sound, autoSpeak, onAnswered, onFinish, shouldStop, onQuit, onHeartsOut, lesson, lessonOf } = props
   const [session, setSession] = useState(initialSession)
   // 설명 카드: 레슨을 처음 시작할 때(아직 한 문제도 안 풀었을 때) 자동으로 보여 준다
   const [cards, setCards] = useState<{ lesson: Lesson; mode: 'start' | 'peek' } | null>(() =>
@@ -78,6 +80,7 @@ export default function LessonScreen(props: Props) {
   const next = () => {
     const after = goNext(session)
     if (after.finished) onFinish(after)
+    else if (shouldStop?.()) onFinish({ ...after, queue: [], finished: true })
     else if (usesHearts && hearts === 0) onHeartsOut()
     else setSession(after)
     window.scrollTo({ top: 0 })

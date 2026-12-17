@@ -642,8 +642,21 @@ reviewLesson('k-r2', 'ナ~ン 복습', '기본 가타카나 완성! 마지막 �
 }
 
 // ───────────── 파일 쓰기 ─────────────
+/**
+ * 수준 진단 테스트에 낼 문제: 단어 읽기 문제가 있으면 그 마지막 것, 없으면 글자 소리 문제의 마지막 것.
+ * (뜻 문제는 레슨에서 외운 단어를 묻는 것이라, 가나를 읽을 줄 아는지 재기에 맞지 않아요)
+ */
+function placementOf(l: LessonOut): string | undefined {
+  const prompt = (q: Q) => (typeof q.prompt === 'string' ? q.prompt : '')
+  const read = l.questions.filter((q) => prompt(q) === '이 단어는 어떻게 읽을까요?')
+  const sound = l.questions.filter((q) => q.type === 'choice' && prompt(q).endsWith('어떤 소리일까요?'))
+  return (read.at(-1) ?? sound.at(-1))?.id as string | undefined
+}
 for (const l of lessons) {
-  writeFileSync(join(ROOT, 'content', 'lessons', `${l.id}.json`), JSON.stringify(l, null, 2) + '\n')
+  const { questions, ...head } = l
+  const placement = placementOf(l)
+  const out = placement ? { ...head, placement, questions } : l
+  writeFileSync(join(ROOT, 'content', 'lessons', `${l.id}.json`), JSON.stringify(out, null, 2) + '\n')
 }
 const ids = (p: string) => lessons.filter((l) => l.id.startsWith(p)).map((l) => l.id)
 const curriculumPath = join(ROOT, 'content', 'curriculum.json')

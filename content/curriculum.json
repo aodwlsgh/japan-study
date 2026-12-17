@@ -275,6 +275,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage9",
+      "title": "9단계 하고 싶어요·같이 해요",
+      "units": [
+        {
+          "id": "s9-u1",
+          "title": "하고 싶어요",
+          "lessons": [
+            "w-tai",
+            "w-taku"
+          ]
+        },
+        {
+          "id": "s9-u2",
+          "title": "같이 해요",
+          "lessons": [
+            "w-mashou",
+            "w-masenka"
+          ]
+        },
+        {
+          "id": "s9-u3",
+          "title": "약속 잡기",
+          "lessons": [
+            "w-yakusoku",
+            "w-review",
+            "w-story"
+          ]
+        }
+      ]
     }
   ]
 }

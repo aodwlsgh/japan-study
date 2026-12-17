@@ -58,8 +58,9 @@ export default function StoryReader({ lesson, mode, onDone, onQuit }: Props) {
           {story.lines.map((line, i) => (
             <li key={i} className="story-line">
               <div className="story-en">
-                <JaTappable text={line.ja} />
+                {/* 🔊를 먼저 두고 오른쪽에 띄워서, 두 번째 줄부터는 글자가 버튼 아래까지 넓게 쓰게 */}
                 <SpeakButton text={line.ja} />
+                <JaTappable text={line.ja} />
               </div>
               {showKo.has(i) ? (
                 <button type="button" className="story-ko" onClick={() => toggle(i)}>

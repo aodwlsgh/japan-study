@@ -2993,17 +2993,22 @@ button.hero-art {
   background: var(--accent-softer);
 }
 .story-en {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  display: flow-root;
+  text-align: left;
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.5;
   color: var(--ink);
 }
 .story-en .speak-button {
-  flex-shrink: 0;
+  float: right;
+  margin: 0 0 4px 8px;
+}
+/* 작은 폰(SE)에서는 한 줄에 글자가 더 들어가게 조금 작게 */
+@media (max-width: 360px) {
+  .story-en {
+    font-size: 1.12rem;
+  }
 }
 /* 줄이 두 줄로 꺾여도 왼쪽부터 읽히게 (부모 카드의 가운데 정렬을 받지 않음) */
 .story-en .tappable {

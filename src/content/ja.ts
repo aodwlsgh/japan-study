@@ -78,6 +78,16 @@ export function splitJaPieces(text: string): JaPiece[] {
   return out
 }
 
+/** 이만큼 긴 낱말(보이는 글자 수)이 있으면 좁은 폰에서 한 줄에 안 들어가 낱말 가운데가 꺾인다 → 글자를 조금 줄인다 */
+export const LONG_WORD = 9
+
+/** 문장 속 가장 긴 낱말 조각의 글자 수 (후리가나 읽기는 빼고 센다): お{待|ま}ちしております → 9 */
+export function longestWord(text: string): number {
+  let max = 0
+  for (const p of splitJaPieces(text)) if (p.word) max = Math.max(max, [...plainJa(p.markup)].length)
+  return max
+}
+
 /** 한 조각의 사전 열쇠 (보이는 글자 그대로): {学生|がくせい} → 学生 */
 export function pieceKey(markup: string): string {
   return plainJa(markup)

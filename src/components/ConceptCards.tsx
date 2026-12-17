@@ -7,7 +7,7 @@ import CoachBubble from './CoachBubble'
 import SpeakButton from './SpeakButton'
 import Ja from './Ja'
 import { WordTap } from './WordTap'
-import { pieceKey, plainJa, splitJaPieces } from '../content/ja'
+import { LONG_WORD, longestWord, pieceKey, plainJa, splitJaPieces } from '../content/ja'
 
 /** 칩 글자 크기: 4글자 이상인 일본어는 글자 수에 따라 작게 (두 칸 격자에서 食べます가 食べま/す로 꺾이지 않게) */
 function chipSize(ja: string): string {
@@ -148,7 +148,7 @@ function CardView({ card }: { card: ConceptCard }) {
               <div className="example-text">
                 {/* 🔊는 오른쪽에 띄워서, 둘째 줄부터는 글자가 버튼 아래까지 쓰게 한다 (좁은 폰에서 낱말 하나씩 줄이 바뀌지 않게) */}
                 {!ex.wrong && <SpeakButton text={ex.ja} />}
-                <p className="example-en" lang="ja">
+                <p className={`example-en ${longestWord(ex.ja) >= LONG_WORD ? 'has-long-word' : ''}`} lang="ja">
                   <MarkedSentence example={ex} />
                 </p>
                 <p className="example-ko">{ex.ko}</p>

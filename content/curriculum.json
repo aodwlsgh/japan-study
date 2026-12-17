@@ -400,6 +400,38 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pro2",
+      "title": "고수2 존댓말과 실전 회화",
+      "open": true,
+      "units": [
+        {
+          "id": "pro2-u1",
+          "title": "높이는 말 · 낮추는 말",
+          "lessons": [
+            "g-sonkei",
+            "g-kenjou"
+          ]
+        },
+        {
+          "id": "pro2-u2",
+          "title": "가게 · 전화",
+          "lessons": [
+            "g-mise",
+            "g-denwa"
+          ]
+        },
+        {
+          "id": "pro2-u3",
+          "title": "추측과 실전",
+          "lessons": [
+            "g-sou",
+            "g-review2",
+            "g-story2"
+          ]
+        }
+      ]
     }
   ]
 }

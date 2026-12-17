@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkFurigana, checkJaChars, parseJa, plainJa, politePlainClash, readingJa, splitJaPieces } from './ja.ts'
+import { checkFurigana, checkJaChars, longestWord, parseJa, plainJa, politePlainClash, readingJa, splitJaPieces } from './ja.ts'
 
 describe('후리가나 표기 읽기', () => {
   const s = 'わたし/は/{学生|がくせい}/です。'
@@ -83,4 +83,13 @@ describe('소리가 같은 가나 보기', () => {
     expect(kanaSoundKey('사')).toBeNull()
     expect(kanaSoundKey('{山|やま}')).toBeNull()
   })
+})
+
+describe('longestWord', () => {
+  it('후리가나 읽기는 빼고 가장 긴 낱말 글자 수를 센다', () => {
+    expect(longestWord('お{待|ま}ちしております。')).toBe(9)
+    expect(longestWord('{社長|しゃちょう}/は/もう/お{帰|かえ}りになりました。')).toBe(9)
+    expect(longestWord('こちら/で/お{待|ま}ちください。')).toBe(7)
+  })
+  it('문장 부호는 낱말이 아니다', () => expect(longestWord('うん、/{行|い}く！')).toBe(2))
 })

@@ -14,6 +14,9 @@ export default defineConfig({
     __BUILD_ID__: JSON.stringify((process.env.GITHUB_SHA ?? 'local').slice(0, 7)),
   },
   build: {
+    // 학습 콘텐츠 덩어리(모든 레슨 글자)는 커도 괜찮다: 압축하면 약 120KB이고 한 번 받으면 폰에 저장된다.
+    // 콘텐츠가 더 늘어 900KB를 넘으면 그때 단계별로 나누는 것을 생각한다.
+    chunkSizeWarningLimit: 900,
     rolldownOptions: {
       output: {
         // 앱 파일을 세 덩어리로 나눈다: 화면 코드 / React(앱의 뼈대 도구) / 학습 콘텐츠(문제·단어)

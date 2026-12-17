@@ -5244,3 +5244,13 @@ select {
   margin-top: 10px;
   font-size: 0.9rem;
 }
+
+/* 긴 낱말(お待ちしております 같은 존댓말)이 좁은 폰에서 가운데가 꺾이지 않게 글자를 조금 줄인다 (ja.ts LONG_WORD) */
+@media (max-width: 380px) {
+  .tappable.has-long-word {
+    font-size: 0.86em;
+  }
+  .example-en.has-long-word {
+    font-size: 1rem;
+  }
+}

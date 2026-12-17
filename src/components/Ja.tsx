@@ -2,7 +2,7 @@
 // lang="ja" 를 붙여야 아이폰이 한자를 중국·한국식 모양이 아닌 일본식 모양으로 그린다.
 // 후리가나 끄기: <html>에 furigana-off 이름표가 붙으면 CSS가 읽기 글자(rt)를 숨긴다.
 import type { ReactNode } from 'react'
-import { parseJa, pieceKey, splitJaPieces, type JaPart } from '../content/ja'
+import { LONG_WORD, longestWord, parseJa, pieceKey, splitJaPieces, type JaPart } from '../content/ja'
 import { wordDict } from '../content'
 import { lookupWord } from '../content/words'
 import { WordTap } from './WordTap'
@@ -109,7 +109,7 @@ export function JaTappable({ text }: { text: string }) {
     } else out.push(node)
   })
   return (
-    <span lang="ja" className="tappable">
+    <span lang="ja" className={`tappable ${longestWord(text) >= LONG_WORD ? 'has-long-word' : ''}`}>
       {out}
     </span>
   )

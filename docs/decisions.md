@@ -359,3 +359,6 @@
   - 알림이 막혔을 때: 안드로이드는 "폰 설정 → 애플리케이션 → 달콩이일본어(또는 Chrome) → 알림"
   - "기록은 홈 화면 아이콘으로 열었을 때만 이어져요"는 아이폰에만 (안드로이드는 크롬과 홈 화면 앱이 기록을 같이 씀). 안드로이드에는 대신 "크롬 메뉴(⋮) → 홈 화면에 추가"를 안내. 컴퓨터는 안내 없음
   - 아이폰 안내 문장은 예전 그대로
+- 친구에게 보내는 안내 링크: https://aodwlsgh.github.io/japan-study/samsung.html (public/samsung.html, v0.17.2)
+  - md 파일은 폰에서 안 열려서, 링크 하나로 보낼 수 있는 웹 페이지로 만듦. 내용은 docs/friend-guide-samsung.md 와 같음
+  - 앱의 오프라인 저장에서 빼고(globIgnores), "앱 화면으로 바꾸기"에서도 뺌(navigateFallbackDenylist) → 앱이 깔린 폰에서도 안내 페이지가 그대로 보임

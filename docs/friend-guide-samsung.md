@@ -2,6 +2,8 @@
 
 아래 "보낼 메시지" 부분을 통째로 복사해서 카톡으로 보내면 돼요.
 
+더 쉬운 방법: 이 링크 하나만 보내도 같은 안내가 보여요 → https://aodwlsgh.github.io/japan-study/samsung.html
+
 ---
 
 ## 보낼 메시지

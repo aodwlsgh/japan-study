@@ -56,6 +56,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webp,json,woff2}'],
         // 공부 알림을 받는 코드 (public/push-sw.js)
         importScripts: ['push-sw.js'],
+        // 친구에게 보내는 설치 안내 페이지는 앱이 아니라서 오프라인 저장과 "앱 화면으로 바꾸기"에서 뺀다
+        globIgnores: ['samsung.html'],
+        navigateFallbackDenylist: [/samsung\.html$/],
       },
     }),
   ],

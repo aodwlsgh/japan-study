@@ -2,6 +2,8 @@ import Confetti from '../components/Confetti'
 import Icon from '../components/Icon'
 import Dalkong from '../components/Dalkong'
 import type { Reward, SessionKind } from '../game/progress'
+import { N5 } from '../game/mock'
+import { PART_NAMES } from '../content/mock'
 
 type Props = {
   kind: SessionKind
@@ -24,15 +26,6 @@ const TITLES: Record<SessionKind, string> = {
   course: '오늘의 단어 완료',
   mock: '미니 모의고사 결과',
 }
-
-/** 점수대 눈금 (낮은 쪽부터) */
-const BAND_STEPS = [
-  { low: 0, label: '~300' },
-  { low: 300, label: '300' },
-  { low: 400, label: '400' },
-  { low: 500, label: '500' },
-  { low: 600, label: '600+' },
-]
 
 /** 진단 결과를 단계별로 묶기: 단계 이름, 유닛 수, 건너뛸 수 있는 유닛 수, 테스트가 일찍 끝나서 못 본 단계인지 */
 function placementStages(units: NonNullable<Reward['placement']>['units']) {
@@ -85,8 +78,13 @@ export default function ResultScreen({ kind, reward, correct, total, message, on
   }
 
   if (kind === 'mock' && reward.mock) {
-    const { result, band, previous } = reward.mock
+    const { result, estimate, parts, previous } = reward.mock
     const diff = previous ? result.correct - previous.correct : null
+    const pct = (n: number, max: number) => `${Math.min(100, (n / max) * 100)}%`
+    const sections = [
+      { key: 'language', name: '언어지식·독해', score: estimate.language, ...N5.language },
+      { key: 'listening', name: '청해', score: estimate.listening, ...N5.listening },
+    ] as const
     return (
       <main className="screen result mock-result">
         {levelUp && (
@@ -95,18 +93,33 @@ export default function ResultScreen({ kind, reward, correct, total, message, on
           </div>
         )}
         <h1 className="title">{TITLES.mock}</h1>
-        <section className="mock-band" aria-label={`예상 점수대 ${band.label}`}>
-          <p className="mock-band-label">예상 점수대</p>
-          <p className="mock-band-value">{band.label}</p>
-          <ol className="mock-scale" aria-hidden="true">
-            {BAND_STEPS.map((s) => (
-              <li key={s.low} className={`${s.low === band.low ? 'is-here' : ''} ${s.low >= 600 ? 'is-goal' : ''}`}>
-                <span className="mock-scale-bar" />
-                <span className="mock-scale-text">{s.label}</span>
+        <section className="mock-band" aria-label={`예상 N5 점수 ${estimate.total}점, 180점 만점`}>
+          <p className="mock-band-label">예상 N5 점수</p>
+          <p className="mock-band-value">
+            {estimate.total}
+            <small> / {N5.total}점</small>
+            <span className={`mock-pass ${estimate.passed ? 'is-pass' : ''}`}>{estimate.passed ? '합격선 넘음' : '합격선 아래'}</span>
+          </p>
+          <div className="mock-meter" aria-hidden="true">
+            <span className={`mock-meter-fill ${estimate.passed ? 'is-pass' : ''}`} style={{ width: pct(estimate.total, N5.total) }} />
+            <span className="mock-meter-line" style={{ left: pct(N5.pass, N5.total) }} />
+          </div>
+          <p className="mock-meter-text" aria-hidden="true">
+            <span style={{ left: pct(N5.pass, N5.total) }}>합격 {N5.pass}</span>
+          </p>
+          <ul className="mock-sections">
+            {sections.map((s) => (
+              <li key={s.key} className={s.score < s.min ? 'is-low' : ''}>
+                <span className="mock-section-name">{s.name}</span>
+                <strong>
+                  {s.score}
+                  <small> / {s.max}</small>
+                </strong>
+                <span className="mock-section-min">최소 {s.min}점</span>
               </li>
             ))}
-          </ol>
-          <p className="mock-band-note">{band.note}</p>
+          </ul>
+          <p className="mock-band-note">{estimate.note}</p>
         </section>
         <ul className="reward-list">
           <li>
@@ -116,14 +129,12 @@ export default function ResultScreen({ kind, reward, correct, total, message, on
               {diff !== null && <small className={`mock-diff ${diff > 0 ? 'is-up' : diff < 0 ? 'is-down' : ''}`}>{diff > 0 ? `지난번보다 +${diff}` : diff < 0 ? `지난번보다 ${diff}` : '지난번과 같아요'}</small>}
             </strong>
           </li>
-          <li>
-            <span><Icon name="speaker" /> 듣기 (Part 1, 2)</span>
-            <strong>{result.listening.correct} / {result.listening.total}</strong>
-          </li>
-          <li>
-            <span><Icon name="book" /> 읽기 (Part 5, 7)</span>
-            <strong>{result.reading.correct} / {result.reading.total}</strong>
-          </li>
+          {parts.map((p) => (
+            <li key={p.part}>
+              <span><Icon name={p.part === 'listening' ? 'speaker' : 'book'} /> {PART_NAMES[p.part]}</span>
+              <strong>{p.correct} / {p.total}</strong>
+            </li>
+          ))}
           <li>
             <span><Icon name="bolt" /> 얻은 경험치</span>
             <strong>+{reward.xp} XP</strong>
@@ -135,7 +146,7 @@ export default function ResultScreen({ kind, reward, correct, total, message, on
             </li>
           )}
         </ul>
-        <p className="placement-note">쉬운 20문제로 잰 대략적인 눈금이에요. 진짜 토익은 200문제, 약 2시간이라 점수가 다를 수 있어요.</p>
+        <p className="placement-note">20문제로 잰 대략적인 눈금이에요. 진짜 JLPT N5는 문제가 훨씬 많고 점수 계산 방법도 달라서 점수가 다를 수 있어요.</p>
         <div className="result-coach">
           <Dalkong size={90} mood="happy" pose="point" className="mascot" />
           <div className="coach-bubble">{message}</div>

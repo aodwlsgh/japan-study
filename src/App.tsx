@@ -20,7 +20,7 @@ import { buildCourseQuiz, courseProgress, dueCourseWords, markSeen, newWordsToda
 import CourseCard from './components/CourseCard'
 import CourseLearnScreen from './screens/CourseLearnScreen'
 import MockCard from './components/MockCard'
-import { mockResults, nextMockTest, bandFor } from './game/mock'
+import { mockResults, nextMockTest, estimateN5 } from './game/mock'
 import { buildPlacementTest, placementShouldStop } from './game/placement'
 import LeagueCard from './components/LeagueCard'
 import { isWordId, lookupWord, wordQuestionById } from './content/words'
@@ -119,8 +119,10 @@ function mockMessage(reward: Reward): string {
   const m = reward.mock
   if (!m) return '끝까지 풀었어요! 수고했어요'
   const { listening, reading } = m.result
-  const weak = listening.correct / listening.total < reading.correct / reading.total ? '듣기' : reading.correct / reading.total < listening.correct / listening.total ? '읽기' : null
+  const rate = (s: { correct: number; total: number }) => (s.total > 0 ? s.correct / s.total : 0)
+  const weak = rate(listening) < rate(reading) ? '청해(듣기)' : rate(reading) < rate(listening) ? '문자·어휘·문법' : null
   if (m.previous && m.result.correct > m.previous.correct) return `지난번보다 ${m.result.correct - m.previous.correct}문제 더 맞혔어요! 실력이 늘고 있어요`
+  if (m.estimate.passed) return '합격선을 넘었어요! 틀린 문제 설명만 읽어 두면 더 든든해요'
   if (weak) return `${weak} 쪽을 조금 더 연습하면 점수가 쑥 올라요!`
   return '끝까지 풀었어요! 틀린 문제는 설명을 다시 읽어 봐요'
 }
@@ -677,7 +679,10 @@ export default function App() {
                   mockTests.length > 0 && <MockCard
                     paused={save.bookmarks.mock ? { answered: save.bookmarks.mock.answeredCount, total: save.bookmarks.mock.total } : null}
                     results={mockResults(save)}
-                    bandOf={(r) => bandFor(r.correct, r.total).label}
+                    scoreOf={(r) => {
+                      const e = estimateN5(r)
+                      return `예상 ${e.total}점 · ${e.passed ? '합격선 넘음' : e.gap > 0 ? `합격까지 ${e.gap}점` : '한 영역이 기준 아래'}`
+                    }}
                     nextTitle={nextMockTest(mockTests, save).title}
                     onStart={startMock}
                   />

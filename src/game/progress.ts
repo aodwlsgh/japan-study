@@ -7,7 +7,7 @@ import { levelInfo, XP } from './level.ts'
 import { placementOutcome, type PlacementOutcome, type PlacementUnit } from './placement.ts'
 import type { MockPart } from '../content/mock.ts'
 import type { MockResult } from '../storage/save.ts'
-import { addMockResult, bandFor, mockResults, scoreMock, type MockBand } from './mock.ts'
+import { addMockResult, estimateN5, mockResults, partScores, scoreMock, type MockEstimate, type PartScore } from './mock.ts'
 import { MAX_FREEZES, recordStudyDay, settleStreak, type StreakEvent } from './streak.ts'
 import { addBonusShells, shellsGained } from './shop.ts'
 
@@ -53,7 +53,7 @@ export type FinishContext = {
 }
 
 /** 미니 모의고사 결과 (결과 화면용) */
-export type MockOutcome = { result: MockResult; band: MockBand; previous?: MockResult }
+export type MockOutcome = { result: MockResult; estimate: MockEstimate; parts: PartScore[]; previous?: MockResult }
 
 export type Reward = {
   xp: number
@@ -183,7 +183,12 @@ export function applyCompletion(
       ...none,
       bonusXp,
       streakEvents: events,
-      mock: { result, band: bandFor(result.correct, result.total), ...(previous ? { previous } : {}) },
+      mock: {
+        result,
+        estimate: estimateN5(result),
+        parts: partScores(lessonId ?? '', ctx.mock?.parts ?? {}, params.results ?? {}),
+        ...(previous ? { previous } : {}),
+      },
     }
   }
 

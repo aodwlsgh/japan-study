@@ -2,29 +2,39 @@ import { describe, expect, it } from 'vitest'
 import type { MockPart, MockTest } from '../content/mock.ts'
 import { createEmptySave } from '../storage/save.ts'
 import { mergeSaves } from '../sync/merge.ts'
-import { addMockResult, bandFor, nextMockTest, scoreMock } from './mock.ts'
+import { addMockResult, estimateN5, nextMockTest, partScores, scoreMock } from './mock.ts'
 import { applyAnswer, applyCompletion, usesHearts } from './progress.ts'
 
 const now = new Date('2026-12-14T10:00:00')
 const parts: Record<string, MockPart> = {}
-for (let i = 1; i <= 20; i++) parts[`mock1-${String(i).padStart(2, '0')}`] = i <= 4 ? 'p1' : i <= 10 ? 'p2' : i <= 16 ? 'p5' : 'p7'
+for (let i = 1; i <= 20; i++) parts[`mock1-${String(i).padStart(2, '0')}`] = i <= 6 ? 'vocab' : i <= 11 ? 'grammar' : i <= 14 ? 'reading' : 'listening'
 const tests = ['mock1', 'mock2', 'mock3'].map((id) => ({ id, title: id, questions: [] }) as MockTest)
 
 describe('미니 모의고사', () => {
-  it('맞힌 수로 점수대를 정한다 (20문제 기준)', () => {
-    expect(bandFor(20, 20).label).toBe('600~700점대')
-    expect(bandFor(19, 20).low).toBe(600)
-    expect(bandFor(18, 20).low).toBe(500)
-    expect(bandFor(13, 20).low).toBe(400)
-    expect(bandFor(9, 20).low).toBe(300)
-    expect(bandFor(8, 20).low).toBe(0)
-    expect(bandFor(0, 0).low).toBe(0)
+  it('맞힌 비율을 N5 점수(언어지식·독해 120 + 청해 60)로 늘린다', () => {
+    const r = (lc: number, lt: number, hc: number, ht: number) => ({ id: 'm', at: '', correct: lc + hc, total: lt + ht, reading: { correct: lc, total: lt }, listening: { correct: hc, total: ht } })
+    expect(estimateN5(r(14, 14, 6, 6))).toMatchObject({ language: 120, listening: 60, total: 180, passed: true, gap: 0 })
+    expect(estimateN5(r(0, 14, 0, 6))).toMatchObject({ total: 0, passed: false, gap: 80, below: ['language', 'listening'] })
+    // 7/14 → 60, 2/6 → 20: 총점 80 = 합격
+    expect(estimateN5(r(7, 14, 2, 6))).toMatchObject({ language: 60, listening: 20, total: 80, passed: true })
+    // 총점은 넘어도 청해가 최소 기준(19) 아래면 불합격
+    const low = estimateN5(r(14, 14, 1, 6))
+    expect(low).toMatchObject({ total: 130, gap: 0, passed: false, below: ['listening'] })
+    expect(low.note).toContain('최소 기준')
+    expect(estimateN5(r(5, 14, 2, 6)).note).toContain('합격선까지 17점')
+    expect(estimateN5(r(0, 0, 0, 0)).total).toBe(0)
   })
 
-  it('듣기·읽기를 나눠 채점한다', () => {
+  it('언어지식·독해와 청해, 파트별로 나눠 채점한다', () => {
     const results = Object.fromEntries(Object.keys(parts).map((q, i) => [q, i % 2 === 0]))
     const r = scoreMock('mock1', parts, results, now)
-    expect(r).toMatchObject({ correct: 10, total: 20, listening: { correct: 5, total: 10 }, reading: { correct: 5, total: 10 } })
+    expect(r).toMatchObject({ correct: 10, total: 20, listening: { correct: 3, total: 6 }, reading: { correct: 7, total: 14 } })
+    expect(partScores('mock1', parts, results)).toEqual([
+      { part: 'vocab', correct: 3, total: 6 },
+      { part: 'grammar', correct: 3, total: 5 },
+      { part: 'reading', correct: 1, total: 3 },
+      { part: 'listening', correct: 3, total: 6 },
+    ])
   })
 
   it('안 본 회차부터, 다 보면 가장 오래전에 본 회차', () => {
@@ -45,7 +55,9 @@ describe('미니 모의고사', () => {
     const results = Object.fromEntries(Object.keys(parts).map((q, i) => [q, i < 14]))
     const done = applyCompletion(save, { kind: 'mock', lessonId: 'mock1', firstTryCorrect: 14, total: 20, results }, now, { mock: { parts } })
     expect(done.mock?.result.correct).toBe(14)
-    expect(done.mock?.band.low).toBe(400)
+    // 14문제 모두 언어지식·독해 → 120점, 청해 0점 → 총점은 넘어도 청해 기준 아래
+    expect(done.mock?.estimate).toMatchObject({ language: 120, listening: 0, passed: false })
+    expect(done.mock?.parts).toHaveLength(4)
     expect(done.save.mock?.results).toHaveLength(1)
     expect(done.save.history).toHaveLength(0)
     expect(done.save.xp).toBe(20 + 14 * 10)

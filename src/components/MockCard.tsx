@@ -5,14 +5,15 @@ type Props = {
   paused: { answered: number; total: number } | null
   /** 지금까지 본 결과 (오래된 것부터) */
   results: MockResult[]
-  bandOf: (r: MockResult) => string
+  /** 결과 → 예상 점수 글자 (예: "예상 96점 · 합격선 넘음") */
+  scoreOf: (r: MockResult) => string
   /** 다음에 볼 회차 이름 */
   nextTitle: string
   onStart: () => void
 }
 
-/** 리뷰 탭: 미니 모의고사 (토익 모양 20문제 + 예상 점수대) */
-export default function MockCard({ paused, results, bandOf, nextTitle, onStart }: Props) {
+/** 리뷰 탭: 미니 모의고사 (JLPT N5 모양 20문제 + 예상 점수) */
+export default function MockCard({ paused, results, scoreOf, nextTitle, onStart }: Props) {
   const last = results.at(-1)
   const recent = results.slice(-5)
 
@@ -28,15 +29,15 @@ export default function MockCard({ paused, results, bandOf, nextTitle, onStart }
         </>
       ) : last ? (
         <>
-          <h2>예상 {bandOf(last)}</h2>
+          <h2>{scoreOf(last)}</h2>
           <p className="mission-sub">
             지난번 {last.total}문제 중 {last.correct}개 맞혔어요. 다음 차례: {nextTitle}
           </p>
         </>
       ) : (
         <>
-          <h2>지금 실력 재 보기</h2>
-          <p className="mission-sub">토익 모양 20문제 · 약 10분. 듣기 10 + 읽기 10문제로 예상 점수대를 알려 줘요. 하트는 줄지 않아요.</p>
+          <h2>JLPT N5 실력 재 보기</h2>
+          <p className="mission-sub">1~10단계에서 배운 말로 만든 N5 모양 20문제 · 약 10분. 문자·어휘, 문법, 독해, 청해(듣기)를 풀고 예상 점수와 합격선(180점 중 80점)까지 남은 점수를 알려 줘요. 하트는 줄지 않아요.</p>
         </>
       )}
 

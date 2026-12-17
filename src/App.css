@@ -4847,36 +4847,96 @@ select {
   font-weight: 900;
   line-height: 1.15;
 }
-.mock-scale {
+.mock-band-value small {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.mock-pass {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  vertical-align: middle;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  background: var(--track);
+}
+.mock-pass.is-pass {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+.mock-meter {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--track);
+}
+.mock-meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 6px;
+  background: var(--accent);
+}
+.mock-meter-fill.is-pass {
+  background: var(--ok);
+}
+.mock-meter-line {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.mock-meter-text {
+  position: relative;
+  height: 1.1rem;
+  margin: 4px 0 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.mock-meter-text span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.mock-sections {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
-.mock-scale li {
+.mock-sections li {
   display: grid;
-  gap: 4px;
-}
-.mock-scale-bar {
-  height: 10px;
-  border-radius: 5px;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
   background: var(--track);
 }
-.mock-scale li.is-goal .mock-scale-bar {
-  background: var(--ok-line);
+.mock-section-name {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink-soft);
 }
-.mock-scale li.is-here .mock-scale-bar {
-  background: var(--accent);
-}
-.mock-scale-text {
-  font-size: 0.72rem;
-  color: var(--muted);
+.mock-sections strong {
+  font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
 }
-.mock-scale li.is-here .mock-scale-text {
-  color: var(--accent-ink);
+.mock-sections strong small {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.mock-section-min {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.mock-sections li.is-low .mock-section-min {
+  color: var(--bad-ink);
   font-weight: 800;
 }
 .mock-band-note {

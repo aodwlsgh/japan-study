@@ -37,7 +37,7 @@ export default function MockCard({ paused, results, scoreOf, nextTitle, onStart 
       ) : (
         <>
           <h2>JLPT N5 실력 재 보기</h2>
-          <p className="mission-sub">1~10단계에서 배운 말로 만든 N5 모양 20문제 · 약 10분. 문자·어휘, 문법, 독해, 청해(듣기)를 풀고 예상 점수와 합격선(180점 중 80점)까지 남은 점수를 알려 줘요. 하트는 줄지 않아요.</p>
+          <p className="mission-sub">1~11단계에서 배운 말로 만든 N5 모양 20문제 · 약 10분 · 모두 3회분. 문자·어휘, 문법, 독해, 청해(듣기)를 풀고 예상 점수와 합격선(180점 중 80점)까지 남은 점수를 알려 줘요. 하트는 줄지 않아요.</p>
         </>
       )}
 

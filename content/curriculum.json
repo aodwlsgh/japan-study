@@ -306,6 +306,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "stage10",
+      "title": "10단계 이유·사전형",
+      "units": [
+        {
+          "id": "s10-u1",
+          "title": "~니까 · ~지만",
+          "lessons": [
+            "r-kara",
+            "r-ga"
+          ]
+        },
+        {
+          "id": "s10-u2",
+          "title": "사전형",
+          "lessons": [
+            "r-jisho1",
+            "r-jisho2"
+          ]
+        },
+        {
+          "id": "s10-u3",
+          "title": "사전형 쓰기",
+          "lessons": [
+            "r-koto",
+            "r-review",
+            "r-story"
+          ]
+        }
+      ]
     }
   ]
 }

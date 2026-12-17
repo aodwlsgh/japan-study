@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { checkCourse, mergeCourseIntoDict } from '../src/content/course.ts'
 import { checkMockTests, mockAsLessons } from '../src/content/mock.ts'
 import { loadContentFromDisk, loadDictionary } from '../src/content/load-from-disk.ts'
+import { readingsFromDict, setKanjiReadings } from '../src/engine/write.ts'
 import { validateCoach, validateCurriculum, validateLessons, validateWordDict } from '../src/content/validate.ts'
 
 const root = process.cwd()
@@ -12,6 +13,8 @@ const { lessons, coach, curriculum, words: baseWords, course, mock, files } = lo
 const mockLessons = mockAsLessons(mock.tests)
 const dictionary = loadDictionary(root)
 const words = mergeCourseIntoDict(baseWords, course)
+// 쓰기 채점을 앱과 똑같이: 단어 사전의 한자 읽기를 넣고 검사한다 (정답을 한자로 써도 맞게 나오는지)
+setKanjiReadings(readingsFromDict(words))
 const problems: { where: string; message: string }[] = [
   ...validateLessons(lessons),
   ...validateLessons(mockLessons),

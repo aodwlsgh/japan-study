@@ -5254,3 +5254,181 @@ select {
     font-size: 1rem;
   }
 }
+
+/* 일본어로 쓰기 (고수 3단계): 답 칸 + 앱 히라가나 자판 */
+.question-task {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.essay-must {
+  box-sizing: border-box;
+  width: 100%;
+  text-align: left;
+  margin: 0;
+  padding: 10px 14px 10px 30px;
+  border-radius: calc(14px * var(--round));
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.write {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.write-box {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 3px solid var(--line);
+  border-radius: calc(16px * var(--round));
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.write-box.is-long {
+  min-height: 120px;
+  font-size: 1.1rem;
+}
+
+.write-input {
+  resize: none;
+}
+
+.write-input:focus {
+  outline: none;
+  border-color: var(--select);
+}
+
+.write-placeholder {
+  color: var(--faint);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.write-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--accent);
+  animation: write-blink 1s steps(1) infinite;
+}
+
+@keyframes write-blink {
+  50% { opacity: 0; }
+}
+
+.write-mode {
+  align-self: flex-end;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: calc(10px * var(--round));
+  background: transparent;
+  color: var(--accent-ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.kana-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: calc(16px * var(--round));
+  background: var(--track);
+}
+
+.kana-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+
+.kana-tools {
+  display: grid;
+  /* かな/カナ 바꾸기와 지우기 버튼은 조금 넓게 (가장 좁은 폰에서도 글자가 옆 칸으로 넘치지 않게) */
+  grid-template-columns: 1.5fr repeat(6, 1fr) 1.2fr;
+  gap: 3px;
+}
+
+.kana-key {
+  min-width: 0;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--track-dark);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.kana-key:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.kana-key.is-empty {
+  background: transparent;
+  box-shadow: none;
+}
+
+.kana-key.is-tool {
+  background: var(--line-soft);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+
+.kana-key.is-on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.essay-result {
+  margin: 0 0 6px;
+  padding-left: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.essay-result .is-ok { color: var(--ok); }
+.essay-result .is-miss { color: var(--bad-ink); }
+
+/* 글쓰기 답을 확인하면 아래 안내가 길어져서, 화면보다 길면 안에서 밀어 올려 본다 */
+.action-bar {
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+/* 글쓰기 모범 답안은 길어서 🔊 버튼 아래 한 줄을 통째로 쓴다 */
+.feedback-listen.is-long {
+  flex-wrap: wrap;
+}
+
+.feedback-listen.is-long > .tappable {
+  flex-basis: 100%;
+}

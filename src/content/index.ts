@@ -12,6 +12,7 @@ import { buildPlacementTest, type PlacementUnit } from '../game/placement.ts'
 import type { CoachLines, Curriculum, Lesson, Question } from './types.ts'
 import { openLessonsByTrack, questLessons, stageLessons, WARMUP_UNIT } from './unlock.ts'
 import type { WordDict } from './words.ts'
+import { readingsFromDict, setKanjiReadings } from '../engine/write.ts'
 
 const lessonFiles = import.meta.glob<Lesson>('../../content/lessons/*.json', { eager: true, import: 'default' })
 
@@ -89,3 +90,5 @@ export const courseWords: CourseWord[] = wordCourse.levels.flatMap((l) => l.word
 
 /** 단어 사전 + 코스 단어 */
 export const wordDict: WordDict = mergeCourseIntoDict(wordsJson as WordDict, wordCourse)
+// 쓰기 채점이 한자로 쓴 답을 읽기로 바꿀 수 있게 사전의 한자 읽기를 넘겨준다
+setKanjiReadings(readingsFromDict(wordDict))

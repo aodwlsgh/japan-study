@@ -5,6 +5,8 @@ import CoachBubble from '../components/CoachBubble'
 import ConceptCards from '../components/ConceptCards'
 import StoryReader from '../components/StoryReader'
 import OrderAnswer from '../components/OrderAnswer'
+import WriteAnswer from '../components/WriteAnswer'
+import { checkEssay, hasUnknownKanji } from '../engine/write'
 import SpeakButton from '../components/SpeakButton'
 import Ja, { JaTappable } from '../components/Ja'
 import type { CoachLines, Lesson, Question, Story } from '../content/types'
@@ -163,21 +165,25 @@ type TurnProps = {
 function QuestionTurn({ question, session, coachLine, isRetry, onCheck, onNext }: TurnProps) {
   const [selected, setSelected] = useState<number | null>(null)
   const [picked, setPicked] = useState<number[]>([])
+  const [typed, setTyped] = useState('')
+  const writing = question.type === 'write' || question.type === 'essay'
   const bank = useMemo(
     () => (question.type === 'order' ? shuffleWords(question.words, Math.random) : []),
     [question],
   )
   // 보기는 화면에서 순서를 섞어 보여 준다 (정답이 늘 같은 자리에 있지 않게)
   const order = useMemo(
-    () => (question.type === 'order' ? [] : shuffleOrder(question.choices.length, Math.random)),
+    () => (question.type === 'order' || question.type === 'write' || question.type === 'essay' ? [] : shuffleOrder(question.choices.length, Math.random)),
     [question],
   )
   const feedback = session.phase === 'feedback'
   const correct = session.lastCorrect
 
-  const canCheck = question.type === 'order' ? picked.length === bank.length : selected !== null
+  const canCheck = question.type === 'order' ? picked.length === bank.length : writing ? typed.trim() !== '' : selected !== null
+  const essay = question.type === 'essay' && feedback ? checkEssay(typed, question) : null
   const check = () => {
     if (question.type === 'order') onCheck({ kind: 'order', words: picked.map((i) => bank[i]) })
+    else if (writing) onCheck({ kind: 'text', text: typed })
     else if (selected !== null) onCheck({ kind: 'choice', index: selected })
   }
 
@@ -228,8 +234,19 @@ function QuestionTurn({ question, session, coachLine, isRetry, onCheck, onNext }
           </>
         )}
         {question.type === 'order' && <p className="question-translation big"><Ja text={question.translation} /></p>}
+        {question.type === 'write' && <p className="question-translation big"><Ja text={question.translation} /></p>}
+        {question.type === 'essay' && <p className="question-task"><Ja text={question.task} /></p>}
+        {question.type === 'essay' && !feedback && (
+          <ul className="essay-must">
+            {question.must.map((m) => (
+              <li key={m.label}><Ja text={m.label} /></li>
+            ))}
+          </ul>
+        )}
 
-        {question.type === 'order' ? (
+        {question.type === 'write' || question.type === 'essay' ? (
+          <WriteAnswer text={typed} onChange={setTyped} locked={feedback} long={question.type === 'essay'} />
+        ) : question.type === 'order' ? (
           <OrderAnswer bank={bank} picked={picked} ending={question.ending} locked={feedback} onChange={setPicked} />
         ) : (
           <ChoiceAnswer
@@ -251,14 +268,30 @@ function QuestionTurn({ question, session, coachLine, isRetry, onCheck, onNext }
               </span>
               {correct ? '정답이에요' : '아쉬워요'}
             </p>
-            {!correct && <p className="feedback-answer">정답: <Ja text={correctAnswerText(question)} /></p>}
+            {essay && question.type === 'essay' && (
+              <ul className="essay-result">
+                {question.must.map((m, i) => (
+                  <li key={m.label} className={essay.found[i] ? 'is-ok' : 'is-miss'}>
+                    {essay.found[i] ? '들어 있어요' : '빠졌어요'} · <Ja text={m.label} />
+                  </li>
+                ))}
+                <li className={essay.length >= question.minLength ? 'is-ok' : 'is-miss'}>
+                  글자 수 {essay.length}자 (최소 {question.minLength}자)
+                </li>
+              </ul>
+            )}
+            {!correct && question.type === 'write' && hasUnknownKanji(typed, question.answers) && (
+              <p className="feedback-tip">앱이 모르는 한자가 있어서 읽기를 못 맞췄어요. 그 부분은 히라가나로 써 보세요</p>
+            )}
+            {!correct && question.type !== 'essay' && <p className="feedback-answer">정답: <Ja text={correctAnswerText(question)} /></p>}
+            {question.type === 'essay' && <p className="feedback-answer">모범 답안 (눌러서 듣고 뜻 보기)</p>}
             {question.type === 'listen' && (
               <p className="feedback-answer">
                 <Ja text={question.audio} /> = <Ja text={question.translation} />
               </p>
             )}
             {answerSpeech(question) && (
-              <p className="feedback-listen">
+              <p className={`feedback-listen ${question.type === 'essay' ? 'is-long' : ''}`}>
                 <SpeakButton text={answerSpeech(question)!} />
                 <SpeakButton text={answerSpeech(question)!} slow />
                 <JaTappable text={answerSpeech(question)!} />

@@ -102,5 +102,23 @@ function NoteBody({ q }: { q: Question }) {
           <p className="note-trans"><Ja text={q.translation} /></p>
         </>
       )
+    case 'write':
+      return (
+        <>
+          <p className="note-main">
+            <span className="note-answer"><Ja text={q.answers[0]} /></span>
+          </p>
+          <p className="note-trans"><Ja text={q.translation} /></p>
+        </>
+      )
+    case 'essay':
+      return (
+        <>
+          <p className="note-trans"><Ja text={q.task} /></p>
+          <p className="note-main">
+            <span className="note-answer"><Ja text={q.model} /></span>
+          </p>
+        </>
+      )
   }
 }

@@ -432,6 +432,44 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pro3",
+      "title": "고수3 일본어로 쓰기",
+      "open": true,
+      "units": [
+        {
+          "id": "pro3-u1",
+          "title": "생각 · 이유",
+          "lessons": [
+            "g-omou",
+            "g-node"
+          ]
+        },
+        {
+          "id": "pro3-u2",
+          "title": "하면서 · 하거나",
+          "lessons": [
+            "g-nagara"
+          ]
+        },
+        {
+          "id": "pro3-u3",
+          "title": "소개 · 메시지 쓰기",
+          "lessons": [
+            "g-shoukai",
+            "g-message"
+          ]
+        },
+        {
+          "id": "pro3-u4",
+          "title": "복습과 실전",
+          "lessons": [
+            "g-review3",
+            "g-story3"
+          ]
+        }
+      ]
     }
   ]
 }

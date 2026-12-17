@@ -1,8 +1,9 @@
 import { HANGUL, hasJapanese } from '../content/ja.ts'
 import type { Question } from '../content/types.ts'
+import { checkEssay, isWriteCorrect } from './write.ts'
 
-/** 사용자가 고른 답 */
-export type UserAnswer = { kind: 'choice'; index: number } | { kind: 'order'; words: string[] }
+/** 사용자가 고른 답 (text: 일본어로 직접 쓴 글) */
+export type UserAnswer = { kind: 'choice'; index: number } | { kind: 'order'; words: string[] } | { kind: 'text'; text: string }
 
 /** 답이 맞았는지 판정한다 */
 export function isCorrect(question: Question, answer: UserAnswer): boolean {
@@ -17,6 +18,10 @@ export function isCorrect(question: Question, answer: UserAnswer): boolean {
         answer.words.length === question.words.length &&
         answer.words.every((w, i) => w === question.words[i])
       )
+    case 'write':
+      return answer.kind === 'text' && isWriteCorrect(answer.text, question.answers)
+    case 'essay':
+      return answer.kind === 'text' && checkEssay(answer.text, question).ok
   }
 }
 
@@ -32,6 +37,10 @@ export function correctAnswerText(question: Question): string {
       return question.words.join('/') + question.ending
     case 'listen':
       return question.choices[question.answer]
+    case 'write':
+      return question.answers[0]
+    case 'essay':
+      return question.model
   }
 }
 
@@ -58,6 +67,10 @@ export function answerSpeech(question: Question): string | null {
     case 'listen':
       // 질문-응답은 질문이 아니라 "알맞은 대답"을 읽어 준다 (질문은 위 🔊로 다시 들을 수 있음)
       return question.respond ? question.choices[question.answer] : question.audio
+    case 'write':
+      return question.answers[0]
+    case 'essay':
+      return question.model
   }
 }
 

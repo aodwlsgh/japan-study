@@ -8,7 +8,8 @@
 //  - 정답은 딱 하나: 표기를 지우면 같은 보기, 말끝만 정중체·보통체로 다른 보기(です/だ, ます/る) 금지
 // 검사기가 못 잡는 것: "자연스러운 일본어인지", 순서 문제에서 다른 순서도 맞는지 → 사람이 읽어 봐야 한다.
 import { answerSpeech } from '../engine/grade.ts'
-import { checkFurigana, checkJaChars, choiceKey, kanaSoundKey, HANGUL, hasJapanese, pieceKey, plainJa, politePlainClash, splitJaPieces } from './ja.ts'
+import { checkEssay, isWriteCorrect } from '../engine/write.ts'
+import { checkFurigana, checkJaChars, choiceKey, kanaSoundKey, HANGUL, hasJapanese, pieceKey, plainJa, politePlainClash, readingJa, splitJaPieces } from './ja.ts'
 import { checkDict, missingWords, type WordDict } from './words.ts'
 import type { CoachLines, ConceptCard, Curriculum, Lesson, Question, Story } from './types.ts'
 
@@ -158,6 +159,46 @@ function checkQuestion(q: Question, problems: Problem[]) {
       }
       break
     }
+    case 'write': {
+      // 한국어 문장을 보고 일본어로 쓰기: 정답은 1개 이상, 정답을 그대로(한자로) 써도 맞게 채점되는지까지 본다
+      checkKo(where, 'translation', q.translation, problems)
+      if (!Array.isArray(q.answers) || q.answers.length === 0) {
+        problems.push({ where, message: '쓰기 문제: 정답(answers)이 하나도 없음' })
+        break
+      }
+      q.answers.forEach((a, i) => {
+        checkJaSentence(where, `정답 ${i + 1}`, a, problems)
+        if (typeof a !== 'string') return
+        if (!isWriteCorrect(plainJa(a), q.answers)) problems.push({ where, message: `정답 ${i + 1}: 정답을 한자 그대로 써도 채점이 틀렸다고 함` })
+        if (!isWriteCorrect(readingJa(a), q.answers)) problems.push({ where, message: `정답 ${i + 1}: 정답을 히라가나로 써도 채점이 틀렸다고 함` })
+      })
+      break
+    }
+    case 'essay': {
+      // 긴 글 쓰기: 꼭 들어갈 표현 목록 + 모범 답안. 모범 답안은 스스로 검사를 통과해야 함
+      checkKo(where, 'task', q.task, problems)
+      checkJaSentence(where, 'model', q.model, problems)
+      if (!Array.isArray(q.must) || q.must.length === 0) {
+        problems.push({ where, message: '글쓰기 문제: 꼭 들어갈 표현(must)이 하나도 없음' })
+        break
+      }
+      for (const m of q.must) {
+        checkText(where, 'must 이름', m.label, problems)
+        if (!Array.isArray(m.any) || m.any.length === 0) problems.push({ where, message: `must "${m.label}": 표현이 하나도 없음` })
+        else m.any.forEach((a) => checkJa(where, `must "${m.label}"`, a, problems))
+      }
+      if (!Number.isInteger(q.minLength) || q.minLength < 5) problems.push({ where, message: 'minLength: 5 이상의 정수여야 함' })
+      if (typeof q.model === 'string') {
+        for (const text of [plainJa(q.model), readingJa(q.model)]) {
+          const r = checkEssay(text, q)
+          q.must.forEach((m, i) => {
+            if (!r.found[i]) problems.push({ where, message: `모범 답안에 must "${m.label}" 표현이 없음` })
+          })
+          if (r.length < q.minLength) problems.push({ where, message: `모범 답안이 minLength(${q.minLength}자)보다 짧음 (${r.length}자)` })
+        }
+      }
+      break
+    }
     default:
       problems.push({ where, message: `알 수 없는 문제 유형 "${(q as { type: string }).type}"` })
   }
@@ -298,6 +339,7 @@ export function validateWordDict(dict: WordDict, lessons: Lesson[]): Problem[] {
       const t = answerSpeech(q)
       if (t && !SYLLABLE.test(plainJa(t))) texts.push(t)
       if (q.type === 'listen' && q.respond) texts.push(q.audio)
+      if (q.type === 'write') texts.push(...q.answers.slice(1))
       if (q.type === 'choice') for (const line of q.passage?.lines ?? []) texts.push(line.ja)
     }
     for (const c of lesson.cards ?? []) {

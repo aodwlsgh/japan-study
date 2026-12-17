@@ -30,6 +30,8 @@ export const TYPE_LABEL: Record<Question['type'], string> = {
   blank: '빈칸 채우기',
   order: '순서 맞추기',
   listen: '듣고 고르기',
+  write: '일본어로 쓰기',
+  essay: '글쓰기',
 }
 
 /** 처음 푼 일반 문제 기록만 (오래된 것 → 최근 것) */
@@ -61,7 +63,7 @@ export function lessonStats(history: AnswerRecord[], lessonOf: (q: string) => { 
 
 /** 문제 유형별 정답률 (화면 순서: 고르기 → 빈칸 → 순서 → 듣기) */
 export function typeStats(history: AnswerRecord[], typeOf: (q: string) => Question['type'] | undefined): AreaStat[] {
-  const order: Question['type'][] = ['choice', 'blank', 'order', 'listen']
+  const order: Question['type'][] = ['choice', 'blank', 'order', 'listen', 'write', 'essay']
   const stats = areaStats(history, (q) => {
     const t = typeOf(q)
     return t ? { id: t, title: TYPE_LABEL[t] } : undefined

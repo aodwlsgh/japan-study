@@ -71,7 +71,37 @@ export type ListenQuestion = QuestionBase & {
   respond?: true
 }
 
-export type Question = ChoiceQuestion | BlankQuestion | OrderQuestion | ListenQuestion
+/**
+ * 일본어로 쓰기 (짧은 문장): 한국어 뜻을 보고 일본어를 직접 입력한다 (앱 안 히라가나 자판 또는 폰 자판).
+ * 한자로 써도, 히라가나로 써도, 섞어 써도 맞게 친다 (src/engine/write.ts).
+ */
+export type WriteQuestion = QuestionBase & {
+  type: 'write'
+  /** 쓸 문장의 한국어 뜻 */
+  translation: string
+  /** 정답 문장들 (표기법대로, 첫 번째가 대표 정답). 뜻이 같은 다른 말투가 있으면 모두 적는다 */
+  answers: string[]
+}
+
+/** 꼭 들어가야 하는 표현 하나: any 중 하나라도 글 속에 있으면 통과 */
+export type EssayCheck = { label: string; any: string[] }
+
+/**
+ * 긴 글 쓰기 (자기소개, 메시지): 정답이 하나가 아니라서
+ * "꼭 들어갈 표현"이 다 있고 충분히 길면 통과로 치고, 모범 답안을 보여 준다.
+ */
+export type EssayQuestion = QuestionBase & {
+  type: 'essay'
+  /** 무엇을 쓸지 (한국어) */
+  task: string
+  must: EssayCheck[]
+  /** 모범 답안 (표기법대로). 이 글 자체도 must 와 minLength 를 통과해야 한다 (검사기가 확인) */
+  model: string
+  /** 최소 글자 수 (문장 부호·빈칸 빼고, 읽기 가나로 센다) */
+  minLength: number
+}
+
+export type Question = ChoiceQuestion | BlankQuestion | OrderQuestion | ListenQuestion | WriteQuestion | EssayQuestion
 
 /** 품사 색깔 표시: 명사(이름표) / 동사(움직임) / 형용사(꾸미기) / 조사(뒤에 붙는 말) */
 export type PartTag = 'noun' | 'verb' | 'adj' | 'particle'

@@ -370,6 +370,37 @@
       ]
     },
     {
+      "id": "stage12",
+      "title": "12단계 하지 않아요·해야 해요",
+      "units": [
+        {
+          "id": "s12-u1",
+          "title": "ない형 만들기",
+          "lessons": [
+            "d-nai1",
+            "d-nai2"
+          ]
+        },
+        {
+          "id": "s12-u2",
+          "title": "하지 마세요 · 해야 해요",
+          "lessons": [
+            "d-naide",
+            "d-nakereba"
+          ]
+        },
+        {
+          "id": "s12-u3",
+          "title": "안 해도 돼요 · 실전",
+          "lessons": [
+            "d-nakute",
+            "d-review",
+            "d-story"
+          ]
+        }
+      ]
+    },
+    {
       "id": "pro1",
       "title": "고수1 친구처럼 말하기",
       "open": true,
